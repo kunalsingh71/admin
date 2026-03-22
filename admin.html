@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LxG Admin — LegionXGear</title>
+<meta name="description" content="LegionXGear Admin Control Panel">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   LEGIONXGEAR ADMIN v2 — OPTIMISED
+   ══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --black:#080808;--black2:#0f0f0f;--black3:#161616;--black4:#1e1e1e;
+  --red:#E8000D;--red2:#B5000A;--red3:#FF2030;
+  --white:#fff;--white2:#f0f0f0;
+  --grey:#666;--grey2:#888;--grey3:#444;
+  --border:#232323;--border-red:rgba(232,0,13,.3);
+  --green:#22c55e;--amber:#f59e0b;--blue:#3b82f6;--purple:#a855f7;
+  --sidebar:240px;
+  --fd:'Bebas Neue',sans-serif;
+  --fc:'Barlow Condensed',sans-serif;
+  --fb:'Barlow',sans-serif;
+  --t:.18s cubic-bezier(.4,0,.2,1);
+}
+body{background:var(--black);color:var(--white);font-family:var(--fb);font-size:14px;line-height:1.6;overflow-x:hidden;cursor:none}
+body.no-scroll{overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{cursor:none;border:none;background:none;font-family:inherit}
+img{display:block;object-fit:cover}
+input,select,textarea{font-family:var(--fb)}
+::selection{background:var(--red);color:var(--white)}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--black)}::-webkit-scrollbar-thumb{background:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ── CURSOR ── */
+#adm-cursor{position:fixed;width:10px;height:10px;background:var(--red);clip-path:polygon(50% 0%,0% 100%,100% 100%);pointer-events:none;z-index:99999;left:0;top:0;will-change:transform;opacity:0;transition:width .1s,height .1s,clip-path .15s,opacity .3s}
+#adm-cursor.h{width:20px;height:20px;clip-path:polygon(50% 0%,0% 100%,50% 72%,100% 100%)}
+@media(pointer:coarse){#adm-cursor{display:none}body,button,a{cursor:auto}}
+
+/* ══════════════════════
+   AUTH GATE
+   ══════════════════════ */
+#auth-gate{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--black);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:0;
+}
+.ag-bg{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(232,0,13,.015) 40px,rgba(232,0,13,.015) 80px);
+  pointer-events:none;
+}
+.ag-box{
+  position:relative;z-index:2;
+  width:min(420px,92vw);
+  background:var(--black2);
+  border:1px solid var(--border);
+  border-top:3px solid var(--red);
+  padding:2.5rem;
+  animation:none;
+}
+@keyframes gateIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.ag-logo{font-family:var(--fd);font-size:2.2rem;letter-spacing:.06em;text-align:center;margin-bottom:.2rem}
+.ag-logo span{color:var(--red)}
+.ag-sub{font-family:var(--fc);font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--grey);text-align:center;margin-bottom:2rem}
+/* Step dots */
+.ag-steps{display:flex;gap:3px;margin-bottom:1.8rem}
+.ag-dot{flex:1;height:3px;background:var(--border);transition:background .4s}
+.ag-dot.done{background:#22c55e}
+.ag-dot.active{background:var(--red)}
+.ag-step-label{font-family:var(--fc);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey);margin-bottom:.5rem}
+.ag-step-title{font-family:var(--fc);font-size:.95rem;font-weight:700;letter-spacing:.06em;color:var(--white2);margin-bottom:1.2rem}
+/* Inputs */
+.ag-input{
+  width:100%;background:var(--black3);border:1px solid var(--border);color:var(--white);
+  font-family:var(--fb);font-size:.88rem;padding:.75rem .95rem;outline:none;
+  transition:border-color var(--t);margin-bottom:.8rem;
+}
+.ag-input:focus{border-color:var(--red)}
+.ag-input::placeholder{color:var(--grey3)}
+/* OTP row */
+.ag-otp-row{display:flex;gap:.35rem;margin-bottom:.8rem}
+.ag-otp-digit{
+  flex:1;background:var(--black3);border:1px solid var(--border);color:var(--white);
+  font-family:var(--fd);font-size:1.4rem;padding:.6rem .2rem;text-align:center;outline:none;
+  transition:border-color var(--t);
+}
+.ag-otp-digit:focus{border-color:var(--red)}
+/* Buttons */
+.ag-btn{
+  width:100%;font-family:var(--fc);font-size:.85rem;font-weight:800;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--white);background:var(--red);padding:.88rem;
+  border:2px solid var(--red);
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+  transition:background var(--t);margin-bottom:.5rem;
+}
+.ag-btn:hover{background:var(--red2)}
+.ag-btn:disabled{opacity:.4;pointer-events:none}
+.ag-btn-out{background:transparent;border-color:var(--border);color:var(--grey2)}
+.ag-btn-out:hover{border-color:var(--red);color:var(--red);background:transparent}
+.ag-err{font-family:var(--fc);font-size:.7rem;letter-spacing:.06em;color:var(--red3);min-height:.9rem;margin-bottom:.4rem}
+.ag-note{font-family:var(--fc);font-size:.6rem;letter-spacing:.08em;color:rgba(232,0,13,.5);text-align:center;margin-top:.7rem;line-height:1.5}
+/* Face scan */
+.ag-face{width:130px;height:130px;background:var(--black3);border:2px solid var(--border-red);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;overflow:hidden}
+.ag-scanline{position:absolute;left:0;right:0;height:2px;background:var(--red);animation:scan 2.5s linear infinite}
+@keyframes scan{0%{top:0}100%{top:100%}}
+/* Passkey icon */
+.ag-passkey-icon{font-size:3.5rem;text-align:center;margin-bottom:1rem;display:block;animation:pulse 1.5s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+/* ══════════════════════
+   ADMIN SHELL
+   ══════════════════════ */
+#admin-shell{display:none;min-height:100vh}
+
+/* ── TOPBAR ── */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:56px;z-index:500;
+  background:rgba(8,8,8,.96);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 1.5rem;gap:1rem;
+}
+.tb-logo{font-family:var(--fd);font-size:1.3rem;letter-spacing:.06em}
+.tb-logo span{color:var(--red)}
+.tb-badge{font-family:var(--fc);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .55rem;background:rgba(232,0,13,.12);color:var(--red);border:1px solid var(--border-red);margin-left:.3rem}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:.8rem}
+.tb-store-link{
+  display:flex;align-items:center;gap:.4rem;
+  font-family:var(--fc);font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--grey);border:1px solid var(--border);padding:.3rem .8rem;
+  transition:color var(--t),border-color var(--t);
+}
+.tb-store-link:hover{color:var(--red);border-color:var(--red)}
+.tb-admin-name{font-family:var(--fc);font-size:.75rem;font-weight:700;color:var(--white2);letter-spacing:.06em}
+.tb-logout{
+  font-family:var(--fc);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--grey3);border:1px solid var(--border);padding:.28rem .75rem;
+  transition:all var(--t);
+}
+.tb-logout:hover{color:var(--red);border-color:var(--red)}
+.tb-notif{position:relative}
+.tb-notif-btn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--grey2);border:1px solid transparent;transition:all var(--t)}
+.tb-notif-btn:hover{color:var(--red);border-color:var(--border-red)}
+.tb-notif-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--red);border-radius:50%;display:none}
+.tb-notif-dot.show{display:block;animation:pulse 1s infinite}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  position:fixed;top:56px;left:0;bottom:0;width:var(--sidebar);
+  background:var(--black2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;z-index:400;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+#sidebar.collapsed{transform:translateX(calc(-1 * var(--sidebar)))}
+.sb-section{padding:.6rem .8rem .2rem;font-family:var(--fc);font-size:.58rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--grey3);margin-top:.3rem}
+.sb-item{
+  display:flex;align-items:center;gap:.7rem;padding:.65rem 1rem;
+  font-family:var(--fc);font-size:.82rem;font-weight:700;letter-spacing:.06em;
+  color:var(--grey2);cursor:none;border-left:2px solid transparent;
+  transition:color var(--t),background var(--t),border-color var(--t);position:relative;
+}
+.sb-item:hover{color:var(--white2);background:var(--black3)}
+.sb-item.active{color:var(--red);background:rgba(232,0,13,.05);border-left-color:var(--red)}
+.sb-item svg,.sb-item span.icon{flex-shrink:0;width:16px;text-align:center;font-size:.9rem}
+.sb-badge{
+  margin-left:auto;font-family:var(--fd);font-size:.75rem;
+  background:var(--red);color:var(--white);
+  min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px;
+  clip-path:polygon(0 0,100% 0,100% 80%,88% 100%,0 100%);
+}
+.sb-bottom{margin-top:auto;padding:.8rem;border-top:1px solid var(--border)}
+.sb-version{font-family:var(--fc);font-size:.58rem;letter-spacing:.1em;color:var(--grey3);text-align:center;margin-bottom:.4rem}
+.sb-backend-status{
+  display:flex;align-items:center;gap:.4rem;padding:.4rem .7rem;
+  font-family:var(--fc);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;
+  border:1px solid var(--border);
+}
+.sb-status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.sb-status-dot.live{background:#22c55e;box-shadow:0 0 5px rgba(34,197,94,.6)}
+.sb-status-dot.offline{background:var(--red);animation:pulse 1.5s infinite}
+
+/* ── MAIN CONTENT ── */
+#main-content{margin-left:var(--sidebar);padding-top:56px;min-height:100vh;transition:margin-left .3s}
+#main-content.expanded{margin-left:0}
+.page{display:none;padding:2rem}
+.page.active{display:block}
+
+/* ── PAGE HEADERS ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+.ph-left{}
+.ph-eyebrow{font-family:var(--fc);font-size:.65rem;letter-spacing:.28em;text-transform:uppercase;color:var(--red);margin-bottom:.2rem}
+.ph-title{font-family:var(--fd);font-size:clamp(2rem,4vw,3rem);letter-spacing:.03em;line-height:1}
+.ph-sub{font-size:.82rem;color:var(--grey2);margin-top:.3rem}
+.ph-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:3px;margin-bottom:2rem}
+.stat-card{background:var(--black2);border:1px solid var(--border);padding:1.2rem 1.4rem;transition:border-color var(--t),background var(--t)}
+.stat-card:hover{border-color:var(--border-red);background:var(--black3)}
+.stat-card.red{border-left:3px solid var(--red)}
+.stat-card.green{border-left:3px solid #22c55e}
+.stat-card.blue{border-left:3px solid #3b82f6}
+.stat-card.amber{border-left:3px solid #f59e0b}
+.sc-label{font-family:var(--fc);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--grey);margin-bottom:.4rem}
+.sc-num{font-family:var(--fd);font-size:2.2rem;color:var(--white);line-height:1;margin-bottom:.2rem}
+.sc-sub{font-size:.72rem;color:var(--grey2)}
+.sc-change{font-family:var(--fc);font-size:.65rem;font-weight:700;letter-spacing:.06em;margin-top:.3rem}
+.sc-change.up{color:#22c55e}.sc-change.down{color:var(--red)}
+
+/* ── TABLE ── */
+.adm-table-wrap{overflow-x:auto}
+.adm-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.adm-table th{font-family:var(--fc);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey);padding:.6rem .9rem;text-align:left;border-bottom:1px solid var(--border);background:var(--black3);font-weight:700;white-space:nowrap}
+.adm-table td{padding:.65rem .9rem;border-bottom:1px solid var(--border);color:var(--grey2);vertical-align:middle}
+.adm-table tr:hover td{background:var(--black3);color:var(--white2)}
+.adm-table .td-id{font-family:var(--fd);font-size:1rem;color:var(--red)}
+.adm-table .td-name{font-family:var(--fc);font-weight:700;color:var(--white2)}
+.adm-table .td-price{font-family:var(--fd);font-size:1rem;color:var(--white)}
+.adm-table .td-stock{}
+.adm-table .stock-low{color:var(--red);font-weight:700}
+.adm-table .stock-ok{color:#22c55e}
+.adm-table .stock-out{color:var(--red);font-family:var(--fc);font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+
+/* ── SHARED COMPONENTS ── */
+.fi{width:100%;background:var(--black3);border:1px solid var(--border);color:var(--white);font-family:var(--fb);font-size:.84rem;padding:.7rem .9rem;outline:none;transition:border-color var(--t)}
+.fi:focus{border-color:var(--red)}
+.fi::placeholder{color:var(--grey3)}
+.fi option{background:var(--black2)}
+.adm-btn{font-family:var(--fc);font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:.55rem 1.1rem;border:1px solid;transition:all var(--t)}
+.adm-btn.b-red{background:var(--red);border-color:var(--red);color:var(--white)}.adm-btn.b-red:hover{background:var(--red2)}
+.adm-btn.b-out{background:transparent;border-color:var(--border);color:var(--grey2)}.adm-btn.b-out:hover{border-color:var(--red);color:var(--red)}
+.adm-btn.b-green{background:#16a34a;border-color:#16a34a;color:var(--white)}.adm-btn.b-green:hover{background:#15803d}
+.card{background:var(--black2);border:1px solid var(--border);padding:1.5rem;margin-bottom:1rem}
+.card-title{font-family:var(--fc);font-size:.68rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border-red)}
+.ff{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.7rem}
+.ff label,.ff-label{font-family:var(--fc);font-size:.65rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.form-grid .full{grid-column:1/-1}
+.status-badge{font-family:var(--fc);font-size:.58rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:.18rem .6rem;border:1px solid;white-space:nowrap;display:inline-flex;align-items:center;gap:.25rem}
+.status-badge.placed{color:#f59e0b;border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.06)}
+.status-badge.processing{color:#3b82f6;border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.06)}
+.status-badge.packed{color:#a855f7;border-color:rgba(168,85,247,.3);background:rgba(168,85,247,.06)}
+.status-badge.in_transit{color:#f97316;border-color:rgba(249,115,22,.3);background:rgba(249,115,22,.06)}
+.status-badge.out_for_delivery{color:#06b6d4;border-color:rgba(6,182,212,.3);background:rgba(6,182,212,.06)}
+.status-badge.delivered{color:#22c55e;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.06)}
+.status-badge.cancelled{color:var(--red);border-color:var(--border-red);background:rgba(232,0,13,.06)}
+.status-badge.refund_pending{color:#f59e0b;border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.06)}
+.search-bar{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+.search-bar .fi{flex:1;min-width:140px}
+/* Order card */
+.order-row{background:var(--black3);border:1px solid var(--border);margin-bottom:3px;transition:border-color var(--t)}
+.order-row:hover{border-color:var(--border-red)}
+.order-row-head{display:flex;align-items:center;gap:.7rem;padding:.75rem 1rem;cursor:none;flex-wrap:wrap}
+.order-row-body{display:none;border-top:1px solid var(--border);padding:1rem}
+.order-row-body.open{display:block}
+/* Product thumb */
+.prod-thumb-img{width:38px;height:38px;object-fit:cover;border:1px solid var(--border);flex-shrink:0}
+/* Stock control */
+.stock-ctrl{display:flex;align-items:center;gap:2px}
+.stock-btn{width:22px;height:22px;background:var(--black2);border:1px solid var(--border);color:var(--white);font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:all var(--t);line-height:1;font-family:var(--fc);font-weight:700}
+.stock-btn:hover{border-color:var(--red);color:var(--red)}
+.stock-num{font-family:var(--fd);font-size:.9rem;min-width:28px;text-align:center;padding:0 2px}
+/* Image builder */
+.img-tab-btns{display:flex;gap:0;margin-bottom:.5rem;border-bottom:1px solid var(--border)}
+.img-tab-btn{font-family:var(--fc);font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);padding:.42rem .9rem;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all var(--t)}
+.img-tab-btn.active{color:var(--red);border-bottom-color:var(--red)}
+.upload-zone{border:1px dashed var(--border);background:var(--black3);padding:1.5rem;text-align:center;transition:all var(--t);cursor:none}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--red);background:rgba(232,0,13,.03)}
+.img-preview{width:100%;max-height:120px;object-fit:cover;border:1px solid var(--border);display:none;margin-top:.4rem}
+.img-preview.show{display:block}
+/* Size builder */
+.size-preset-wrap{display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:.4rem}
+.size-preset{font-family:var(--fc);font-size:.63rem;font-weight:700;letter-spacing:.04em;padding:.22rem .65rem;background:var(--black3);border:1px solid var(--border);color:var(--grey2);transition:all var(--t)}
+.size-preset:hover{border-color:var(--border-red);color:var(--red)}
+.size-preset.active{background:rgba(232,0,13,.08);border-color:var(--red);color:var(--white)}
+.size-tag-wrap{display:flex;flex-wrap:wrap;gap:.25rem;padding:.3rem;background:var(--black3);border:1px solid var(--border);min-height:28px;margin-bottom:.3rem}
+.size-tag{display:flex;align-items:center;gap:.3rem;padding:.18rem .55rem;background:var(--black);border:1px solid var(--border-red);font-family:var(--fc);font-size:.68rem;color:var(--white2)}
+.size-tag button{color:var(--grey3);font-size:.68rem;transition:color var(--t)}.size-tag button:hover{color:var(--red)}
+/* Chart bars (CSS only) */
+.bar-chart{display:flex;align-items:flex-end;gap:3px;height:80px;margin-top:.5rem}
+.bar{flex:1;background:var(--red);opacity:.7;min-width:4px;transition:opacity var(--t);position:relative}
+.bar:hover{opacity:1}
+.bar-label{font-family:var(--fc);font-size:.55rem;color:var(--grey3);text-align:center;margin-top:.3rem;white-space:nowrap}
+/* Review card */
+.rev-card{background:var(--black3);border:1px solid var(--border);padding:.9rem;margin-bottom:.4rem;border-left:2px solid var(--border-red)}
+/* Customer row */
+.cust-row{display:flex;align-items:center;gap:.8rem;padding:.65rem .9rem;background:var(--black3);border:1px solid var(--border);margin-bottom:3px;transition:border-color var(--t)}
+.cust-row:hover{border-color:var(--border-red)}
+.cust-avatar{width:34px;height:34px;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:1rem;color:var(--white);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);flex-shrink:0}
+/* Settings */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1rem;background:var(--black3);border:1px solid var(--border);margin-bottom:3px}
+.setting-label{font-family:var(--fc);font-size:.8rem;font-weight:700;color:var(--white2)}
+.setting-sub{font-size:.72rem;color:var(--grey);margin-top:.1rem}
+.toggle{width:42px;height:22px;background:var(--black2);border:1px solid var(--border);border-radius:11px;position:relative;transition:all var(--t);flex-shrink:0}
+.toggle.on{background:var(--red);border-color:var(--red)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;background:var(--grey);border-radius:50%;transition:transform var(--t),background var(--t)}
+.toggle.on::after{transform:translateX(20px);background:var(--white)}
+/* Promo codes table */
+.promo-row{display:flex;align-items:center;gap:.7rem;padding:.65rem .9rem;background:var(--black3);border:1px solid var(--border);margin-bottom:3px}
+.promo-code{font-family:var(--fd);font-size:1rem;color:var(--red);letter-spacing:.06em;min-width:100px}
+/* Activity log */
+.log-item{display:flex;gap:.7rem;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.78rem;color:var(--grey2)}
+.log-time{font-family:var(--fc);font-size:.6rem;color:var(--grey3);letter-spacing:.06em;white-space:nowrap;flex-shrink:0;padding-top:.1rem}
+.log-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.3rem}
+/* Responsive */
+/* ── SIDEBAR OVERLAY (mobile tap-outside) ── */
+#mob-sidebar-overlay{
+  display:none;position:fixed;inset:0;z-index:590;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(2px);
+}
+#mob-sidebar-overlay.show{display:block}
+
+@media(max-width:900px){
+  /* Sidebar slides in from left */
+  #sidebar{transform:translateX(calc(-1 * var(--sidebar)));z-index:600}
+  #sidebar.mob-open{transform:translateX(0)}
+  #main-content{margin-left:0!important}
+
+  /* Topbar mobile */
+  #topbar{padding:0 .75rem;gap:.5rem}
+  .tb-logo{font-size:1.1rem}
+  .tb-badge{font-size:.5rem;padding:.1rem .4rem}
+  .tb-right{gap:.5rem}
+  .tb-store-link{display:none}
+  .tb-admin-name{display:none}
+  .tb-logout{font-size:.6rem;padding:.22rem .55rem}
+
+  /* Page content */
+  .page{padding:1rem .75rem 5rem}
+  .ph{flex-direction:column;gap:.6rem;margin-bottom:1.2rem}
+  .ph-title{font-size:clamp(1.6rem,6vw,2rem)}
+  .ph-actions{display:flex;flex-wrap:wrap;gap:.4rem}
+  .ph-actions .adm-btn{font-size:.62rem!important;padding:.4rem .75rem!important}
+
+  /* Stats grid */
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat-card{padding:.9rem 1rem}
+  .sc-num{font-size:1.6rem}
+
+  /* Charts row */
+  #dash-charts-row{grid-template-columns:1fr!important}
+  #dash-charts-row .card{margin-bottom:.5rem}
+
+  /* Forms */
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .full{grid-column:1}
+
+  /* Tables */
+  .adm-table-wrap{-webkit-overflow-scrolling:touch}
+  .adm-table th,.adm-table td{padding:.5rem .6rem;font-size:.75rem}
+  .adm-table th{font-size:.55rem}
+
+  /* Search bar */
+  .search-bar{flex-direction:column;gap:.4rem}
+  .search-bar .fi{min-width:0!important}
+
+  /* Order cards */
+  .order-row-head{flex-wrap:wrap;gap:.4rem;padding:.65rem .75rem}
+
+  /* Cards */
+  .card{padding:1rem .85rem}
+
+  /* Bulk bar */
+  .bulk-bar{flex-wrap:wrap;gap:.4rem;padding:.5rem .75rem}
+
+  /* Analytics charts */
+  .metric-row{grid-template-columns:1fr 1fr!important}
+  .chart-card{padding:.9rem .75rem}
+
+  /* Product add form */
+  #page-add-product > div > div:last-child{
+    grid-template-columns:1fr!important
+  }
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .metric-row{grid-template-columns:1fr!important}
+  .ph{flex-direction:column}
+  .adm-table td:nth-child(5),.adm-table th:nth-child(5){display:none}
+}
+/* Toast */
+.adm-toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;transform:translateY(120%);transition:transform .3s cubic-bezier(.4,0,.2,1);pointer-events:none;max-width:300px}
+.adm-toast.show{transform:translateY(0)}
+.adm-toast-inner{background:var(--black2);border:1px solid var(--border);border-left:3px solid var(--red);padding:.8rem 1.1rem;display:flex;align-items:center;gap:.7rem;box-shadow:0 4px 24px rgba(0,0,0,.6)}
+.adm-toast-msg{font-family:var(--fc);font-size:.82rem;font-weight:700;letter-spacing:.04em;color:var(--white)}
+/* ── SCROLLABLE TABLES ── */
+.page-orders .adm-table th:first-child,.page-orders .adm-table td:first-child{position:sticky;left:0;background:inherit;z-index:1}
+
+/* ── KEYBOARD SHORTCUT HINT ── */
+.kbd{display:inline-block;font-family:var(--fc);font-size:.55rem;padding:.1rem .3rem;background:var(--black4);border:1px solid var(--border);color:var(--grey);letter-spacing:.04em;border-radius:2px}
+
+/* ── GLOBAL SEARCH OVERLAY ── */
+#global-search-overlay{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.9);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;padding-top:6rem}
+#global-search-overlay.open{display:flex}
+.gs-box{width:min(640px,92vw);background:var(--black2);border:1px solid var(--border);border-top:2px solid var(--red)}
+.gs-input-row{display:flex;align-items:center;gap:.7rem;padding:.9rem 1.2rem;border-bottom:1px solid var(--border)}
+.gs-input-row svg{color:var(--grey);flex-shrink:0}
+.gs-input{background:none;border:none;outline:none;color:var(--white);font-size:1rem;font-family:var(--fb);width:100%}
+.gs-results{max-height:360px;overflow-y:auto}
+.gs-result{display:flex;align-items:center;gap:.8rem;padding:.65rem 1.2rem;cursor:pointer;border-bottom:1px solid var(--border);transition:background var(--t)}
+.gs-result:hover,.gs-result.focused{background:var(--black3)}
+.gs-result-icon{width:32px;height:32px;object-fit:cover;border:1px solid var(--border);flex-shrink:0}
+.gs-result-label{font-family:var(--fc);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--grey3);margin-bottom:.1rem}
+.gs-result-name{font-family:var(--fc);font-size:.88rem;font-weight:700;color:var(--white2)}
+.gs-result-meta{font-family:var(--fc);font-size:.62rem;color:var(--grey3);margin-left:auto;flex-shrink:0}
+.gs-section-head{padding:.4rem 1.2rem;font-family:var(--fc);font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--grey3);background:var(--black3);border-bottom:1px solid var(--border)}
+.gs-empty{padding:2rem;text-align:center;font-family:var(--fc);font-size:.82rem;color:var(--grey);letter-spacing:.1em}
+.gs-hint{display:flex;gap:1rem;padding:.5rem 1.2rem;border-top:1px solid var(--border)}
+.gs-hint span{font-family:var(--fc);font-size:.6rem;color:var(--grey3);display:flex;align-items:center;gap:.3rem}
+
+/* ── NOTIFICATIONS PANEL ── */
+#notif-panel{position:fixed;top:56px;right:0;width:min(340px,92vw);height:calc(100vh - 56px);background:var(--black2);border-left:1px solid var(--border);z-index:600;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+#notif-panel.open{transform:translateX(0)}
+.np-header{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.2rem;border-bottom:1px solid var(--border);flex-shrink:0}
+.np-title{font-family:var(--fc);font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--white2)}
+.np-clear{font-family:var(--fc);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--grey3);transition:color var(--t)}
+.np-clear:hover{color:var(--red)}
+.np-list{flex:1;overflow-y:auto}
+.np-item{display:flex;gap:.7rem;padding:.75rem 1.2rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background var(--t)}
+.np-item:hover{background:var(--black3)}
+.np-item.unread{border-left:2px solid var(--red)}
+.np-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.35rem}
+.np-dot.order{background:var(--amber)}
+.np-dot.review{background:var(--blue)}
+.np-dot.stock{background:var(--red)}
+.np-dot.system{background:var(--green)}
+.np-msg{font-size:.8rem;color:var(--grey2);line-height:1.4;flex:1}
+.np-msg strong{color:var(--white2);font-weight:600}
+.np-time{font-family:var(--fc);font-size:.58rem;color:var(--grey3);margin-top:.2rem;letter-spacing:.04em}
+.np-empty{padding:3rem;text-align:center;font-family:var(--fc);font-size:.82rem;color:var(--grey);letter-spacing:.1em}
+
+/* ── BULK SELECT ── */
+.bulk-bar{display:none;align-items:center;gap:.7rem;padding:.55rem 1rem;background:rgba(232,0,13,.08);border:1px solid var(--border-red);margin-bottom:.5rem}
+.bulk-bar.show{display:flex}
+.bulk-count{font-family:var(--fc);font-size:.75rem;font-weight:700;color:var(--red);letter-spacing:.06em}
+.bulk-actions{display:flex;gap:.4rem;margin-left:auto}
+
+/* ── ANALYTICS PAGE ── */
+#page-analytics .metric-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:3px;margin-bottom:1.5rem}
+.metric-card{background:var(--black2);border:1px solid var(--border);padding:1.2rem 1.4rem}
+.metric-card .metric-num{font-family:var(--fd);font-size:2rem;color:var(--white);line-height:1;margin-bottom:.2rem}
+.metric-card .metric-label{font-family:var(--fc);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--grey)}
+.metric-card .metric-change{font-family:var(--fc);font-size:.65rem;font-weight:700;margin-top:.3rem}
+.metric-card .metric-change.up{color:var(--green)}.metric-card .metric-change.down{color:var(--red)}
+.chart-card{background:var(--black2);border:1px solid var(--border);padding:1.2rem;margin-bottom:1rem}
+.chart-title{font-family:var(--fc);font-size:.68rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-bottom:1rem;padding-bottom:.5rem;border-bottom:1px solid var(--border-red)}
+.h-bar-wrap{display:flex;flex-direction:column;gap:.35rem}
+.h-bar-row{display:flex;align-items:center;gap:.7rem}
+.h-bar-label{font-family:var(--fc);font-size:.68rem;color:var(--grey2);min-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-bar-track{flex:1;height:6px;background:var(--border);overflow:hidden}
+.h-bar-fill{height:100%;background:var(--red);transition:width .8s cubic-bezier(.4,0,.2,1)}
+.h-bar-val{font-family:var(--fd);font-size:.85rem;color:var(--white);min-width:60px;text-align:right}
+.funnel-step{display:flex;align-items:center;gap:.8rem;padding:.6rem .9rem;background:var(--black3);border:1px solid var(--border);border-left:3px solid var(--border);margin-bottom:2px;transition:border-color var(--t)}
+.funnel-step:hover{border-left-color:var(--red)}
+.funnel-label{font-family:var(--fc);font-size:.78rem;font-weight:700;color:var(--white2);flex:1}
+.funnel-num{font-family:var(--fd);font-size:1.1rem;color:var(--white)}
+.funnel-pct{font-family:var(--fc);font-size:.65rem;color:var(--grey3);min-width:40px;text-align:right}
+.geo-row{display:flex;align-items:center;gap:.8rem;padding:.45rem 0;border-bottom:1px solid var(--border)}
+.geo-city{font-family:var(--fc);font-size:.78rem;font-weight:700;color:var(--white2);flex:1}
+.geo-bar-wrap{width:100px;height:4px;background:var(--border);overflow:hidden}
+.geo-bar-fill{height:100%;background:var(--red)}
+.geo-num{font-family:var(--fd);font-size:.9rem;color:var(--red);min-width:48px;text-align:right}
+
+/* ── BACK IN STOCK PAGE ── */
+.bis-item{display:flex;align-items:center;gap:.7rem;padding:.65rem .9rem;background:var(--black3);border:1px solid var(--border);margin-bottom:3px;transition:border-color var(--t)}
+.bis-item:hover{border-color:var(--border-red)}
+.bis-product{font-family:var(--fc);font-size:.82rem;font-weight:700;color:var(--white2);flex:1}
+.bis-email{font-family:var(--fc);font-size:.65rem;color:var(--grey3)}
+.bis-date{font-family:var(--fc);font-size:.6rem;color:var(--grey3);flex-shrink:0}
+
+/* ── COUPON / PROMO BADGE ── */
+.promo-active{color:var(--green);border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.06)}
+.promo-inactive{color:var(--grey);border-color:var(--border)}
+.promo-expired{color:var(--red);border-color:var(--border-red)}
+
+/* ── REFUND MODAL ── */
+#refund-modal{position:fixed;inset:0;z-index:7000;background:rgba(0,0,0,.92);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:1rem}
+#refund-modal.open{display:flex}
+.refund-box{background:var(--black2);border:1px solid var(--border);border-top:3px solid var(--red);padding:2rem;max-width:440px;width:100%;animation:mIn .25s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.96) translateY(16px)}to{opacity:1;transform:none}}
+.modal-title{font-family:var(--fd);font-size:1.6rem;letter-spacing:.04em;margin-bottom:.3rem}
+.modal-sub{font-size:.82rem;color:var(--grey2);margin-bottom:1.5rem;line-height:1.6}
+
+/* ── RESPONSIVE UPGRADES ── */
+@media(max-width:900px){
+  #sidebar{transform:translateX(calc(-1 * var(--sidebar)))}
+  #sidebar.mob-open{transform:translateX(0);z-index:600}
+  #main-content{margin-left:0}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .full{grid-column:1}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  #dash-charts-row{grid-template-columns:1fr!important}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .ph{flex-direction:column}
+  .metric-row{grid-template-columns:1fr!important}
+}
+
+/* ── DARK OVERLAY ── */
+.panel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:590;display:none}
+.panel-overlay.show{display:block}
+
+/* ── PROGRESS BAR (Page loads) ── */
+#nprogress{height:2px;background:var(--red);position:fixed;top:0;left:0;z-index:9999;width:0;transition:width .3s ease}
+
+/* ── CONFIRMATION MODAL ── */
+#confirm-modal{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.92);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:1rem}
+#confirm-modal.open{display:flex}
+.confirm-box{background:var(--black2);border:1px solid var(--border);border-top:3px solid var(--red);padding:2rem;max-width:380px;width:100%;animation:mIn .2s ease;text-align:center}
+.confirm-msg{font-size:.9rem;color:var(--grey2);margin-bottom:1.5rem;line-height:1.6}
+.confirm-actions{display:flex;gap:.5rem;justify-content:center}
+
+/* ── PRODUCT DUPLICATE ── */
+.dup-icon{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;font-size:.7rem}
+
+/* ── INVENTORY BULK RESTOCK ── */
+.restock-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem}
+.restock-input{width:70px!important;text-align:center}
+
+/* ── CHART TOOLTIP ── */
+.chart-tooltip{position:absolute;background:var(--black);border:1px solid var(--border);padding:.3rem .6rem;font-family:var(--fc);font-size:.65rem;color:var(--white2);pointer-events:none;z-index:10;white-space:nowrap;display:none}
+
+/* Version badge */
+.sb-version{font-family:var(--fc);font-size:.58rem;letter-spacing:.1em;color:var(--grey3);text-align:center;margin-bottom:.4rem}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="adm-cursor"></div>
+
+<!-- ══════════════════════
+     AUTH GATE
+     ══════════════════════ -->
+<div id="auth-gate">
+  <div class="ag-bg"></div>
+  <div class="ag-box">
+    <div class="ag-logo">LxG <span>Admin</span></div>
+    <div class="ag-sub">LegionXGear Control Panel</div>
+    <!-- Step progress dots -->
+    <div class="ag-steps">
+      <div class="ag-dot active" id="ag-d1"></div>
+      <div class="ag-dot" id="ag-d2"></div>
+      <div class="ag-dot" id="ag-d3"></div>
+      <div class="ag-dot" id="ag-d4"></div>
+    </div>
+
+    <!-- STEP 1: Password -->
+    <div id="ag-s1">
+      <div class="ag-step-label">Step 1 of 4</div>
+      <div class="ag-step-title">Master Password</div>
+      <input class="ag-input" id="ag-pw" type="password" placeholder="Enter admin password" autocomplete="off" onkeypress="if(event.key==='Enter')agStep1()">
+      <div class="ag-err" id="ag-err1"></div>
+      <button class="ag-btn" onclick="agStep1()">Continue →</button>
+    </div>
+
+    <!-- STEP 2: OTP — DISABLED until backend connected -->
+    <div id="ag-s2" style="display:none">
+      <div class="ag-step-label">Step 2 of 4</div>
+      <div class="ag-step-title">OTP Verification</div>
+      <div style="background:rgba(232,0,13,.06);border:1px solid var(--border-red);padding:.9rem;text-align:center;margin-bottom:1rem">
+        <div style="font-size:1.5rem;margin-bottom:.3rem">📱</div>
+        <div style="font-family:var(--fc);font-size:.75rem;color:var(--white2);font-weight:700">OTP sent to registered admin number</div>
+        <div style="font-family:var(--fc);font-size:.6rem;color:var(--grey3);margin-top:.2rem">Powered by SMS gateway · backend required</div>
+      </div>
+      <div class="ag-otp-row">
+        <input class="ag-otp-digit" maxlength="1" id="ag-otp-0" oninput="agOtpNext(this,0)">
+        <input class="ag-otp-digit" maxlength="1" id="ag-otp-1" oninput="agOtpNext(this,1)">
+        <input class="ag-otp-digit" maxlength="1" id="ag-otp-2" oninput="agOtpNext(this,2)">
+        <input class="ag-otp-digit" maxlength="1" id="ag-otp-3" oninput="agOtpNext(this,3)">
+        <input class="ag-otp-digit" maxlength="1" id="ag-otp-4" oninput="agOtpNext(this,4)">
+        <input class="ag-otp-digit" maxlength="1" id="ag-otp-5" oninput="agOtpFinal()">
+      </div>
+      <div class="ag-err" id="ag-err2"></div>
+      <button class="ag-btn" id="ag-otp-btn" onclick="agStep2()" disabled>Verify OTP →</button>
+      <div class="ag-note">🔒 BACKEND NOT CONNECTED — OTP STEP DISABLED<br>Connect backend to activate · <code style="color:var(--red)">POST /api/admin/auth/verify-otp</code></div>
+    </div>
+
+    <!-- STEP 3: Passkey — DISABLED until backend connected -->
+    <div id="ag-s3" style="display:none">
+      <div class="ag-step-label">Step 3 of 4</div>
+      <div class="ag-step-title">Hardware Passkey</div>
+      <span class="ag-passkey-icon">🔑</span>
+      <div style="text-align:center;margin-bottom:1rem">
+        <div style="font-family:var(--fc);font-size:.8rem;color:var(--white2);font-weight:700;margin-bottom:.3rem">Insert Security Key</div>
+        <div style="font-family:var(--fc);font-size:.65rem;color:var(--grey3);line-height:1.6">FIDO2 / WebAuthn hardware token<br>Plug in and press the button on the key</div>
+      </div>
+      <button class="ag-btn" onclick="agStep3()" disabled>Authenticate Key →</button>
+      <div class="ag-note">🔒 BACKEND NOT CONNECTED — PASSKEY STEP DISABLED<br><code style="color:var(--red)">POST /api/admin/auth/verify-passkey</code></div>
+    </div>
+
+    <!-- STEP 4: Face Detection — DISABLED until backend connected -->
+    <div id="ag-s4" style="display:none">
+      <div class="ag-step-label">Step 4 of 4</div>
+      <div class="ag-step-title">Face Verification</div>
+      <div class="ag-face">
+        <div>👤</div>
+        <div class="ag-scanline"></div>
+      </div>
+      <div style="text-align:center;margin-bottom:.8rem">
+        <div style="font-family:var(--fc);font-size:.78rem;color:var(--white2);font-weight:700">Face Detection Camera</div>
+        <div style="font-family:var(--fc);font-size:.62rem;color:var(--grey3);margin-top:.2rem">Requires camera access + ML backend</div>
+      </div>
+      <button class="ag-btn" onclick="agStep4()" disabled>Start Face Scan →</button>
+      <div class="ag-note">🔒 BACKEND NOT CONNECTED — FACE STEP DISABLED<br><code style="color:var(--red)">POST /api/admin/auth/verify-face</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- Global Search Overlay (Ctrl+K) -->
+<div id="global-search-overlay" role="dialog" aria-modal="true" aria-label="Global search">
+  <div class="gs-box">
+    <div class="gs-input-row">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="gs-input" id="gs-input" placeholder="Search orders, products, customers..." autocomplete="off" oninput="gsSearch(this.value)" onkeydown="gsKey(event)">
+      <span class="kbd">ESC</span>
+    </div>
+    <div class="gs-results" id="gs-results">
+      <div class="gs-empty">Type to search orders, products, and customers</div>
+    </div>
+    <div class="gs-hint">
+      <span><span class="kbd">↑↓</span> Navigate</span>
+      <span><span class="kbd">↵</span> Select</span>
+      <span><span class="kbd">ESC</span> Close</span>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Panel -->
+<div id="notif-panel" aria-label="Notifications">
+  <div class="np-header">
+    <div class="np-title">Notifications</div>
+    <button class="np-clear" onclick="clearNotifications()">Clear All</button>
+  </div>
+  <div class="np-list" id="np-list">
+    <div class="np-empty">No notifications</div>
+  </div>
+</div>
+<div class="panel-overlay" id="panel-overlay" onclick="closeNotifPanel()"></div>
+
+<!-- Refund Modal -->
+<div id="refund-modal">
+  <div class="refund-box">
+    <div class="modal-title">Process <span style="color:var(--red)">Refund</span></div>
+    <div class="modal-sub" id="refund-modal-sub">Confirm refund for this order?</div>
+    <div class="ff"><label>Refund Amount ₹</label><input class="fi" id="refund-amount" type="number" placeholder="Enter amount"></div>
+    <div class="ff"><label>Reason</label>
+      <select class="fi" id="refund-reason">
+        <option>Customer request</option><option>Defective product</option><option>Wrong item shipped</option>
+        <option>Item not delivered</option><option>Quality issue</option><option>Other</option>
+      </select>
+    </div>
+    <div class="ff"><label>Note (internal)</label><input class="fi" id="refund-note" placeholder="Optional note..."></div>
+    <div style="display:flex;gap:.5rem;margin-top:.5rem">
+      <button class="adm-btn b-red" onclick="processRefund()">Process Refund</button>
+      <button class="adm-btn b-out" onclick="closeRefundModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal (replaces browser confirm()) -->
+<div id="confirm-modal">
+  <div class="confirm-box">
+    <div class="modal-title" id="confirm-title" style="font-size:1.4rem;margin-bottom:.5rem">Confirm</div>
+    <div class="confirm-msg" id="confirm-msg"></div>
+    <div class="confirm-actions">
+      <button class="adm-btn b-red" id="confirm-yes">Confirm</button>
+      <button class="adm-btn b-out" onclick="closeConfirm()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile sidebar overlay -->
+<div id="mob-sidebar-overlay" onclick="closeMobSidebar()"></div>
+
+<!-- ══════════════════════
+     ADMIN SHELL
+     ══════════════════════ -->
+<div id="admin-shell">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <button id="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar" style="color:var(--grey2);padding:.3rem;display:flex;flex-direction:column;gap:4px">
+      <span style="display:block;width:18px;height:2px;background:currentColor"></span>
+      <span style="display:block;width:18px;height:2px;background:currentColor"></span>
+      <span style="display:block;width:18px;height:2px;background:currentColor"></span>
+    </button>
+    <div class="tb-logo">Legion<span>X</span>Gear <span class="tb-badge">Admin</span></div>
+    <!-- Global search trigger -->
+    <button onclick="openGlobalSearch()" style="display:flex;align-items:center;gap:.5rem;background:var(--black3);border:1px solid var(--border);color:var(--grey2);padding:.35rem .9rem;font-family:var(--fc);font-size:.72rem;font-weight:700;letter-spacing:.06em;margin-left:.5rem;transition:border-color var(--t)" onmouseover="this.style.borderColor='var(--border-red)'" onmouseout="this.style.borderColor='var(--border)'">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Search... <span class="kbd" style="margin-left:.3rem">Ctrl+K</span>
+    </button>
+    <div class="tb-right">
+      <div class="tb-notif">
+        <button class="tb-notif-btn" onclick="toggleNotifPanel()" title="Notifications" aria-label="Notifications">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <div class="tb-notif-dot" id="tb-notif-dot"></div>
+        </button>
+      </div>
+      <a href="LegionXGear.html" target="_blank" class="tb-store-link" title="Open store in new tab">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        View Store
+      </a>
+      <div class="tb-admin-name" id="tb-admin-name">Admin</div>
+      <button class="tb-logout" onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div style="padding:.8rem 1rem .4rem">
+      <div style="font-family:var(--fc);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey3)">Logged in as</div>
+      <div style="font-family:var(--fc);font-size:.82rem;font-weight:700;color:var(--white2)" id="sb-admin-name">Admin</div>
+    </div>
+    <div class="sb-section">Overview</div>
+    <div class="sb-item active" id="sb-dashboard" onclick="nav('dashboard')"><span class="icon">📊</span> Dashboard</div>
+    <div class="sb-item" id="sb-analytics" onclick="nav('analytics')"><span class="icon">📈</span> Analytics</div>
+    <div class="sb-section">Store</div>
+    <div class="sb-item" id="sb-orders" onclick="nav('orders')"><span class="icon">📦</span> Orders <span class="sb-badge" id="sb-orders-badge" style="display:none"></span></div>
+    <div class="sb-item" id="sb-products" onclick="nav('products')"><span class="icon">👟</span> Products</div>
+    <div class="sb-item" id="sb-add-product" onclick="nav('add-product')"><span class="icon">➕</span> Add Product</div>
+    <div class="sb-item" id="sb-categories" onclick="nav('categories')"><span class="icon">🗂</span> Categories</div>
+    <div class="sb-item" id="sb-inventory" onclick="nav('inventory')"><span class="icon">📋</span> Inventory</div>
+    <div class="sb-item" id="sb-bis" onclick="nav('bis')"><span class="icon">🔔</span> Back-in-Stock <span class="sb-badge" id="sb-bis-badge" style="display:none"></span></div>
+    <div class="sb-section">Customers</div>
+    <div class="sb-item" id="sb-customers" onclick="nav('customers')"><span class="icon">👥</span> Customers</div>
+    <div class="sb-item" id="sb-reviews" onclick="nav('reviews')"><span class="icon">⭐</span> Reviews <span class="sb-badge" id="sb-reviews-badge" style="display:none"></span></div>
+    <div class="sb-item" id="sb-contacts" onclick="nav('contacts')"><span class="icon">✉️</span> Messages <span class="sb-badge" id="sb-contacts-badge" style="display:none"></span></div>
+    <div class="sb-section">Marketing</div>
+    <div class="sb-item" id="sb-promos" onclick="nav('promos')"><span class="icon">🏷</span> Promo Codes</div>
+    <div class="sb-item" id="sb-banners" onclick="nav('banners')"><span class="icon">🖼</span> Hero Banners</div>
+    <div class="sb-section">System</div>
+    <div class="sb-item" id="sb-settings" onclick="nav('settings')"><span class="icon">⚙</span> Settings</div>
+    <div class="sb-item" id="sb-logs" onclick="nav('logs')"><span class="icon">📜</span> Activity Log</div>
+    <div class="sb-bottom">
+      <div class="sb-version">LxG Admin v2.0 · 2026</div>
+      <div class="sb-backend-status">
+        <div class="sb-status-dot offline" id="sb-status-dot"></div>
+        <span id="sb-status-text" style="font-family:var(--fc);font-size:.6rem;letter-spacing:.08em;color:var(--grey3)">Backend Offline</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main-content">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow">Overview</div>
+          <div class="ph-title">Dashboard</div>
+          <div class="ph-sub" id="dash-date"></div>
+        </div>
+        <div class="ph-actions">
+          <button class="adm-btn b-red" onclick="nav('add-product')">+ Add Product</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="dash-stats"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem" id="dash-charts-row">
+        <div class="card">
+          <div class="card-title">Orders This Week</div>
+          <div class="bar-chart" id="dash-orders-chart"></div>
+          <div style="display:flex;justify-content:space-between" id="dash-orders-labels"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Revenue This Week (₹)</div>
+          <div class="bar-chart" id="dash-rev-chart"></div>
+          <div style="display:flex;justify-content:space-between" id="dash-rev-labels"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="card">
+          <div class="card-title">Recent Orders</div>
+          <div id="dash-recent-orders"></div>
+          <button class="adm-btn b-out" style="margin-top:.8rem;font-size:.65rem" onclick="nav('orders')">View All Orders →</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Low Stock Alert</div>
+          <div id="dash-low-stock"></div>
+          <button class="adm-btn b-out" style="margin-top:.8rem;font-size:.65rem" onclick="nav('inventory')">View Inventory →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ORDERS ── -->
+    <div class="page" id="page-orders">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow">Store</div>
+          <div class="ph-title">Orders</div>
+          <div class="ph-sub" id="orders-subtitle"></div>
+        </div>
+        <div class="ph-actions">
+          <button class="adm-btn b-out" onclick="exportOrdersCSV()">⬇ Export CSV</button>
+          <button class="adm-btn b-out" onclick="exportOrdersPDF()">🖨 Print All</button>
+          <button class="adm-btn b-red" onclick="nav('add-product')">+ Add Product</button>
+        </div>
+      </div>
+      <!-- Status filter chips -->
+      <div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.8rem" id="orders-filter-row"></div>
+      <!-- Search -->
+      <div class="search-bar">
+        <input class="fi" id="orders-search" placeholder="Search order ID, name, phone, email, product..." oninput="renderOrders()" style="flex:2;min-width:200px">
+        <input class="fi" id="orders-date-from" type="date" onchange="renderOrders()" style="min-width:140px" title="From date">
+        <input class="fi" id="orders-date-to" type="date" onchange="renderOrders()" style="min-width:140px" title="To date">
+        <select class="fi" id="orders-sort" onchange="renderOrders()" style="min-width:140px">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="highest">Highest Value</option>
+          <option value="lowest">Lowest Value</option>
+        </select>
+      </div>
+      <div id="orders-count" style="font-family:var(--fc);font-size:.62rem;letter-spacing:.1em;color:var(--grey3);text-transform:uppercase;margin-bottom:.5rem"></div>
+      <div id="orders-list"></div>
+    </div>
+
+    <!-- ── PRODUCTS ── -->
+    <div class="page" id="page-products">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow">Store</div>
+          <div class="ph-title">Products</div>
+        </div>
+        <div class="ph-actions">
+          <button class="adm-btn b-red" onclick="nav('add-product')">+ Add Product</button>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input class="fi" id="prods-search" placeholder="Search by name, category..." oninput="renderProductsTable()" style="flex:2">
+        <select class="fi" id="prods-cat" onchange="renderProductsTable()" style="min-width:130px"><option value="">All Categories</option></select>
+        <select class="fi" id="prods-stock-filter" onchange="renderProductsTable()" style="min-width:120px">
+          <option value="">All Stock</option>
+          <option value="low">Low (≤5)</option>
+          <option value="out">Out of Stock</option>
+        </select>
+      </div>
+      <!-- Bulk action bar -->
+      <div class="bulk-bar" id="prod-bulk-bar">
+        <input type="checkbox" id="prod-select-all" onchange="prodSelectAll(this)" style="accent-color:var(--red)">
+        <span class="bulk-count" id="prod-bulk-count">0 selected</span>
+        <div class="bulk-actions">
+          <button class="adm-btn b-out" style="font-size:.63rem;padding:.28rem .75rem" onclick="bulkDeleteProducts()">Delete Selected</button>
+          <button class="adm-btn b-out" style="font-size:.63rem;padding:.28rem .75rem" onclick="bulkSetBadge()">Set Badge</button>
+        </div>
+      </div>
+      <div id="prods-count" style="font-family:var(--fc);font-size:.62rem;letter-spacing:.1em;color:var(--grey3);text-transform:uppercase;margin-bottom:.5rem"></div>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr>
+            <th><input type="checkbox" id="prod-all-cb" onchange="prodSelectAll(this)" style="accent-color:var(--red)"></th>
+            <th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Rating</th><th>Stock</th><th>Badge</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="prods-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ADD / EDIT PRODUCT ── -->
+    <div class="page" id="page-add-product">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow" id="ap-eyebrow">Store</div>
+          <div class="ph-title" id="ap-page-title">Add Product</div>
+        </div>
+        <div class="ph-actions">
+          <button class="adm-btn b-out" onclick="nav('products')">← Back to Products</button>
+        </div>
+      </div>
+      <div id="ap-edit-banner" style="display:none;background:rgba(232,0,13,.07);border:1px solid var(--border-red);padding:.65rem 1rem;margin-bottom:1rem;font-family:var(--fc);font-size:.72rem;color:var(--red);letter-spacing:.06em;display:none">
+        ✏️ Editing: <span id="ap-edit-name"></span>
+        <button onclick="clearProductForm()" style="margin-left:1rem;color:var(--grey3);font-family:var(--fc);font-size:.65rem;letter-spacing:.08em">Switch to Add New</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 380px;gap:1.5rem">
+        <div>
+          <div class="card">
+            <div class="card-title">Basic Information</div>
+            <div class="form-grid">
+              <div class="ff full"><label>Product Name *</label><input class="fi" id="ap-name" placeholder="e.g. Strike Pro Training Tee"></div>
+              <div class="ff"><label>Category *</label><select class="fi" id="ap-cat" onchange="apCatChanged()"></select></div>
+              <div class="ff"><label>Badge</label>
+                <select class="fi" id="ap-badge">
+                  <option value="">None</option><option value="new">🆕 New Arrival</option>
+                  <option value="hot">🔥 Bestseller</option><option value="few">⚡ Few Left</option><option value="sale">💰 Sale</option>
+                </select>
+              </div>
+              <div class="ff"><label>Price ₹ *</label><input class="fi" id="ap-price" type="number" placeholder="2499" min="0"></div>
+              <div class="ff"><label>Original Price ₹ <span style="font-weight:400;text-transform:none;font-family:var(--fb);font-size:.7rem">(shows discount)</span></label><input class="fi" id="ap-oldprice" type="number" placeholder="Optional"></div>
+              <div class="ff full"><label>Description</label><textarea class="fi" id="ap-desc" placeholder="Performance features, materials, use case..." rows="4" style="resize:vertical"></textarea></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Variants</div>
+            <div class="ff">
+              <label id="ap-size-label">Size / Variant <span id="ap-size-hint" style="font-weight:400;text-transform:none;font-family:var(--fb);font-size:.7rem;color:var(--grey)"></span></label>
+              <div class="size-preset-wrap" id="ap-size-presets"></div>
+              <div class="size-tag-wrap" id="ap-size-tags"><span style="font-family:var(--fc);font-size:.63rem;color:var(--grey3);align-self:center">No sizes added</span></div>
+              <div style="display:flex;gap:.4rem">
+                <input class="fi" id="ap-custom-size" placeholder="Custom size..." style="flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();apAddCustomSize()}">
+                <button class="adm-btn b-out" style="padding:.35rem .8rem;font-size:.65rem" onclick="apAddCustomSize()">+ Add</button>
+              </div>
+            </div>
+            <div class="ff" style="margin-top:.6rem">
+              <label id="ap-color-label">Color / Flavour / Variant</label>
+              <div class="size-preset-wrap" id="ap-color-presets"></div>
+              <div class="size-tag-wrap" id="ap-color-tags"><span style="font-family:var(--fc);font-size:.63rem;color:var(--grey3);align-self:center">No options added</span></div>
+              <div style="display:flex;gap:.4rem">
+                <input class="fi" id="ap-custom-color" placeholder="Custom option..." style="flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();apAddCustomColor()}">
+                <button class="adm-btn b-out" style="padding:.35rem .8rem;font-size:.65rem" onclick="apAddCustomColor()">+ Add</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title">Product Image *</div>
+            <div class="img-tab-btns">
+              <button class="img-tab-btn active" onclick="apImgTab('url',this)">🔗 URL</button>
+              <button class="img-tab-btn" onclick="apImgTab('upload',this)">📁 Upload</button>
+            </div>
+            <div id="ap-img-url-wrap">
+              <input class="fi" id="ap-img" type="url" placeholder="https://images.unsplash.com/..." oninput="apPreviewImg(this.value)">
+            </div>
+            <div id="ap-img-upload-wrap" style="display:none">
+              <div class="upload-zone" id="ap-drop-zone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="apDropImg(event)">
+                <label for="ap-file-input" style="font-family:var(--fc);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--grey2);cursor:none">
+                  📁 Click to browse · Drag & drop
+                  <div style="font-size:.65rem;color:var(--grey3);margin-top:.2rem">JPG, PNG, WEBP · Max 5MB</div>
+                </label>
+                <input type="file" id="ap-file-input" accept="image/*" style="display:none" onchange="apHandleImgFile(this)">
+              </div>
+            </div>
+            <img class="img-preview" id="ap-img-preview" src="" alt="Preview">
+          </div>
+          <div class="card">
+            <div class="card-title">Inventory</div>
+            <div class="ff"><label>Stock Units *</label>
+              <div style="display:flex;align-items:center;gap:.4rem">
+                <input class="fi" id="ap-stock" type="number" placeholder="100" min="0" style="flex:1">
+                <span style="font-family:var(--fc);font-size:.65rem;color:var(--grey);letter-spacing:.06em">units</span>
+              </div>
+            </div>
+            <div class="ff"><label>SKU / Product ID</label><input class="fi" id="ap-sku" placeholder="Auto-generated"></div>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button class="adm-btn b-red" onclick="saveProduct()" style="flex:1">💾 Save Product</button>
+            <button class="adm-btn b-out" onclick="clearProductForm()">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CATEGORIES ── -->
+    <div class="page" id="page-categories">
+      <div class="ph">
+        <div class="ph-left"><div class="ph-eyebrow">Store</div><div class="ph-title">Categories</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Add New Category</div>
+        <div style="display:flex;gap:.5rem">
+          <input class="fi" id="new-cat" placeholder="Category name..." style="flex:1" onkeypress="if(event.key==='Enter')saveCategory()">
+          <button class="adm-btn b-red" onclick="saveCategory()">Add</button>
+        </div>
+      </div>
+      <div id="cats-list"></div>
+    </div>
+
+    <!-- ── INVENTORY ── -->
+    <div class="page" id="page-inventory">
+      <div class="ph">
+        <div class="ph-left"><div class="ph-eyebrow">Store</div><div class="ph-title">Inventory</div><div class="ph-sub">Manage stock levels across all products</div></div>
+      </div>
+      <div class="search-bar">
+        <input class="fi" id="inv-search" placeholder="Search products..." oninput="renderInventory()" style="flex:2">
+        <select class="fi" id="inv-cat" onchange="renderInventory()" style="min-width:130px"><option value="">All Categories</option></select>
+      </div>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Current Stock</th><th>Status</th><th>Set Stock</th></tr></thead>
+          <tbody id="inv-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── CUSTOMERS ── -->
+    <div class="page" id="page-customers">
+      <div class="ph">
+        <div class="ph-left"><div class="ph-eyebrow">Customers</div><div class="ph-title">All Customers</div></div>
+      </div>
+      <div class="search-bar">
+        <input class="fi" id="cust-search" placeholder="Search by name, email, phone..." oninput="renderCustomers()" style="flex:1">
+      </div>
+      <div id="cust-list"></div>
+    </div>
+
+    <!-- ── REVIEWS ── -->
+    <div class="page" id="page-reviews">
+      <div class="ph">
+        <div class="ph-left"><div class="ph-eyebrow">Customers</div><div class="ph-title">Reviews</div></div>
+      </div>
+      <div style="display:flex;gap:.4rem;margin-bottom:.8rem;flex-wrap:wrap">
+        <button class="adm-btn b-out active" id="rev-filter-all" onclick="revFilter('all',this)" style="font-size:.65rem;padding:.3rem .8rem">All</button>
+        <button class="adm-btn b-out" id="rev-filter-pending" onclick="revFilter('pending',this)" style="font-size:.65rem;padding:.3rem .8rem">Pending</button>
+        <button class="adm-btn b-out" id="rev-filter-approved" onclick="revFilter('approved',this)" style="font-size:.65rem;padding:.3rem .8rem">Published</button>
+      </div>
+      <div id="reviews-list"></div>
+    </div>
+
+    <!-- ── PROMO CODES ── -->
+    <div class="page" id="page-promos">
+      <div class="ph">
+        <div class="ph-left"><div class="ph-eyebrow">Marketing</div><div class="ph-title">Promo Codes</div></div>
+        <div class="ph-actions"><button class="adm-btn b-red" onclick="showAddPromo()">+ New Code</button></div>
+      </div>
+      <div id="add-promo-form" style="display:none" class="card">
+        <div class="card-title">Create Promo Code</div>
+        <div class="form-grid">
+          <div class="ff"><label>Code *</label><input class="fi" id="pc-code" placeholder="LEGION20" oninput="this.value=this.value.toUpperCase()"></div>
+          <div class="ff"><label>Discount % *</label><input class="fi" id="pc-disc" type="number" placeholder="20" min="1" max="90"></div>
+          <div class="ff"><label>Min Order ₹</label><input class="fi" id="pc-min" type="number" placeholder="0"></div>
+          <div class="ff"><label>Max Uses</label><input class="fi" id="pc-max" type="number" placeholder="Unlimited"></div>
+          <div class="ff"><label>Expiry Date</label><input class="fi" id="pc-exp" type="date"></div>
+          <div class="ff"><label>Note</label><input class="fi" id="pc-note" placeholder="Internal note..."></div>
+        </div>
+        <div style="display:flex;gap:.5rem;margin-top:.5rem">
+          <button class="adm-btn b-red" onclick="savePromo()">Save Code</button>
+          <button class="adm-btn b-out" onclick="document.getElementById('add-promo-form').style.display='none'">Cancel</button>
+        </div>
+      </div>
+      <div id="promos-list"></div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="page" id="page-settings">
+      <div class="ph"><div class="ph-left"><div class="ph-eyebrow">System</div><div class="ph-title">Settings</div></div></div>
+      <div class="card">
+        <div class="card-title">Store Information</div>
+        <div class="form-grid">
+          <div class="ff"><label>Store Name</label><input class="fi" id="st-name" value="LegionXGear"></div>
+          <div class="ff"><label>Support Email</label><input class="fi" id="st-email" value="support@legionxgear.com"></div>
+          <div class="ff"><label>Support Phone</label><input class="fi" id="st-phone" value="+91 98765 43210"></div>
+          <div class="ff"><label>GST Number</label><input class="fi" id="st-gst" placeholder="22AAAAA0000A1Z5"></div>
+        </div>
+        <button class="adm-btn b-red" onclick="aToast('Store settings saved!','✓')">Save Settings</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Delivery Settings</div>
+        <div class="setting-row"><div><div class="setting-label">Free Shipping Threshold</div><div class="setting-sub">Orders above this get free standard delivery</div></div><div style="display:flex;align-items:center;gap:.4rem"><span style="font-family:var(--fc);font-size:.75rem;color:var(--white2)">₹</span><input class="fi" style="width:80px" value="3000" type="number"></div></div>
+        <div class="setting-row"><div><div class="setting-label">Express Delivery Price</div></div><div style="display:flex;align-items:center;gap:.4rem"><span style="font-family:var(--fc);font-size:.75rem;color:var(--white2)">₹</span><input class="fi" style="width:80px" value="299" type="number"></div></div>
+        <div class="setting-row"><div><div class="setting-label">Same Day Delivery Price</div></div><div style="display:flex;align-items:center;gap:.4rem"><span style="font-family:var(--fc);font-size:.75rem;color:var(--white2)">₹</span><input class="fi" style="width:80px" value="499" type="number"></div></div>
+        <button class="adm-btn b-red" style="margin-top:.7rem" onclick="aToast('Delivery settings saved!','✓')">Save</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Notifications</div>
+        <div class="setting-row"><div><div class="setting-label">New Order Alerts</div><div class="setting-sub">Get notified when a new order is placed</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="setting-row"><div><div class="setting-label">Low Stock Alerts</div><div class="setting-sub">Alert when stock drops below 5 units</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        <div class="setting-row"><div><div class="setting-label">New Review Alerts</div></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Admin Password</div>
+        <div class="form-grid">
+          <div class="ff"><label>Current Password</label><input class="fi" id="pw-cur" type="password" placeholder="Current password"></div>
+          <div class="ff"><label>New Password</label><input class="fi" id="pw-new" type="password" placeholder="New password (min 8 chars)"></div>
+        </div>
+        <button class="adm-btn b-red" onclick="changeAdminPw()">Update Password</button>
+      </div>
+      <div class="card" style="border-left:3px solid var(--red)">
+        <div class="card-title">Backend Connection</div>
+        <div style="font-size:.82rem;color:var(--grey2);margin-bottom:1rem;line-height:1.7">Connect a backend to activate OTP, Passkey, and Face ID authentication steps. Once connected, admin login becomes fully secure.</div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="adm-btn b-green" onclick="localStorage.setItem('lxg_backend_connected','true');aToast('Backend mode ON — reload to activate 3FA','⚡')">Enable Backend Mode</button>
+          <button class="adm-btn b-out" onclick="localStorage.removeItem('lxg_backend_connected');aToast('Backend mode OFF','ℹ')">Disable</button>
+        </div>
+        <div style="margin-top:1rem;font-family:var(--fc);font-size:.62rem;letter-spacing:.08em;color:var(--grey3)">Status: <span id="backend-mode-status" style="color:var(--red)">Offline</span></div>
+      </div>
+    </div>
+
+    <!-- ── ACTIVITY LOG ── -->
+    <div class="page" id="page-logs">
+      <div class="ph"><div class="ph-left"><div class="ph-eyebrow">System</div><div class="ph-title">Activity Log</div></div><div class="ph-actions"><button class="adm-btn b-out" onclick="clearLog()">Clear Log</button></div></div>
+      <div id="activity-log-list"></div>
+    </div>
+
+    <!-- ── ANALYTICS ── -->
+    <div class="page" id="page-analytics">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow">Overview</div>
+          <div class="ph-title">Analytics</div>
+          <div class="ph-sub" id="analytics-date"></div>
+        </div>
+        <div class="ph-actions">
+          <select class="fi" id="analytics-range" onchange="renderAnalytics()" style="min-width:140px;font-size:.75rem">
+            <option value="7">Last 7 days</option>
+            <option value="30" selected>Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </select>
+        </div>
+      </div>
+      <!-- Key Metrics -->
+      <div class="metric-row" id="analytics-metrics"></div>
+      <!-- Two-col charts -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+        <div class="chart-card">
+          <div class="chart-title">Top Products by Revenue</div>
+          <div class="h-bar-wrap" id="analytics-top-products"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Revenue by Category</div>
+          <div class="h-bar-wrap" id="analytics-cat-rev"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+        <div class="chart-card">
+          <div class="chart-title">Order Status Breakdown</div>
+          <div class="h-bar-wrap" id="analytics-status-chart"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Orders by City</div>
+          <div class="h-bar-wrap" id="analytics-geo"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="chart-card">
+          <div class="chart-title">Checkout Funnel</div>
+          <div id="analytics-funnel"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Payment Method Split</div>
+          <div class="h-bar-wrap" id="analytics-payment"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BACK IN STOCK ── -->
+    <div class="page" id="page-bis">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow">Store</div>
+          <div class="ph-title">Back-in-Stock Requests</div>
+          <div class="ph-sub">Customers waiting for restocked products</div>
+        </div>
+        <div class="ph-actions">
+          <button class="adm-btn b-out" onclick="exportBISCSV()">⬇ Export CSV</button>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input class="fi" id="bis-search" placeholder="Search product or email..." oninput="renderBIS()" style="flex:2">
+      </div>
+      <div id="bis-stats" style="display:flex;gap:3px;margin-bottom:1rem"></div>
+      <div id="bis-list"></div>
+    </div>
+
+    <!-- ── HERO BANNERS ── -->
+    <div class="page" id="page-banners">
+      <div class="ph">
+        <div class="ph-left">
+          <div class="ph-eyebrow">Marketing</div>
+          <div class="ph-title">Hero Banners</div>
+          <div class="ph-sub">Manage the 5 hero slides on the storefront</div>
+        </div>
+      </div>
+      <div id="banners-list"></div>
+    </div>
+
+    <!-- ── CONTACT MESSAGES ── -->
+    <div class="page" id="page-contacts">
+      <div class="ph">
+        <div class="ph-left"><div class="ph-eyebrow">Customers</div><div class="ph-title">Contact Messages</div><div class="ph-sub">Messages sent via the Contact Us form</div></div>
+        <div class="ph-actions"><button class="adm-btn b-out" onclick="clearContactMsgs()">Clear All</button></div>
+      </div>
+      <div id="contact-msgs-list"></div>
+    </div>
+
+  </div><!-- /#main-content -->
+</div><!-- /#admin-shell -->
+
+<!-- Toast -->
+<div class="adm-toast" id="adm-toast">
+  <div class="adm-toast-inner">
+    <span id="adm-toast-icon">✓</span>
+    <span class="adm-toast-msg" id="adm-toast-msg"></span>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ══════════════════════════════════════════════════════
+   LEGIONXGEAR ADMIN — Full JS
+   Shares localStorage with LegionXGear.html
+   All API integration points marked with API_CALL
+   ══════════════════════════════════════════════════════ */
+
+/* ── CURSOR ── */
+const cur=document.getElementById('adm-cursor');
+let admCursorVisible=false;
+if(cur&&window.matchMedia('(pointer:fine)').matches){
+  document.addEventListener('mousemove',e=>{
+    cur.style.transform='translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,-50%)';
+    if(!admCursorVisible){cur.style.opacity='1';admCursorVisible=true;}
+  },{passive:true});
+  document.addEventListener('mouseover',e=>{if(e.target.closest('button,a,[onclick],input,select,textarea,.sb-item,.order-row-head,.cust-row,.adm-btn,.stat-card'))cur.classList.add('h')});
+  document.addEventListener('mouseout',e=>{if(!e.target.closest('button,a,[onclick],input,select,textarea'))cur.classList.remove('h')});
+}
+
+/* ── SHARED DATA ── */
+let products=[],categories=['Apparel','Footwear','Equipment','Nutrition','Headwear & Bags','Sporting Goods'];
+const saveP=()=>localStorage.setItem('lxg_products',JSON.stringify(products));
+const saveCats=()=>localStorage.setItem('lxg_cats',JSON.stringify(categories));
+
+const CAT_VARIANTS={
+  'Apparel':        {sizeLabel:'Size',     sizePresets:['XS','S','M','L','XL','XXL','XXXL'],       colorLabel:'Color',   colorPresets:['Black','White','Red','Grey','Navy','Olive']},
+  'Footwear':       {sizeLabel:'Shoe Size',sizePresets:['6','7','8','9','10','11','12','13'],       colorLabel:'Color',   colorPresets:['Black','White','Red','Grey','Blue','Tan']},
+  'Equipment':      {sizeLabel:'Size/Spec',sizePresets:['One Size','S','M','L','XL','5kg','10kg','15kg','20kg','25m','15m'], colorLabel:'Variant', colorPresets:['Black','Red/Black','Black/Red','Olive']},
+  'Nutrition':      {sizeLabel:'Weight/Vol',sizePresets:['250g','500g','1kg','2kg','3kg','250ml','500ml','1L'],              colorLabel:'Flavour', colorPresets:['Chocolate','Vanilla','Strawberry','Unflavoured','Mango']},
+  'Headwear & Bags':{sizeLabel:'Size',     sizePresets:['One Size','S/M','L/XL'],                  colorLabel:'Color',   colorPresets:['Black','White','Red','Grey','Olive']},
+  'Sporting Goods': {sizeLabel:'Size/Type',sizePresets:['One Size','Junior','Standard','Pro','XS','S','M','L','XL','Size 3','Size 4','Size 5','26"','28"','29"'], colorLabel:'Variant', colorPresets:['Standard','Black','White','Red','Multi-colour','Natural']},
+};
+function getCfg(cat){return CAT_VARIANTS[cat]||{sizeLabel:'Variant',sizePresets:['One Size'],colorLabel:'Option',colorPresets:['Default']}}
+
+const ORDER_STATUS={
+  placed:      {label:'New Order',       icon:'🆕',color:'#f59e0b'},
+  processing:  {label:'Processing',      icon:'⚙️',color:'#3b82f6'},
+  packed:       {label:'Packed',          icon:'📦',color:'#a855f7'},
+  in_transit:  {label:'In Transit',      icon:'🚚',color:'#f97316'},
+  out_for_delivery:{label:'Out for Delivery',icon:'📍',color:'#06b6d4'},
+  delivered:   {label:'Delivered',       icon:'✅',color:'#22c55e'},
+  cancelled:   {label:'Cancelled',       icon:'❌',color:'#E8000D'},
+  refund_pending:{label:'Refund Pending',icon:'↩️',color:'#f59e0b'},
+};
+
+/* ── ACTIVITY LOG ── */
+let activityLog=JSON.parse(localStorage.getItem('lxg_adm_log')||'[]');
+function logActivity(msg,type='info'){
+  activityLog.unshift({msg,type,time:new Date().toISOString()});
+  if(activityLog.length>200)activityLog.pop();
+  localStorage.setItem('lxg_adm_log',JSON.stringify(activityLog));
+}
+function clearLog(){activityLog=[];localStorage.removeItem('lxg_adm_log');renderLog();aToast('Log cleared','ℹ️')}
+
+/* ── TOAST ── */
+function aToast(msg,icon='✓'){
+  const t=document.getElementById('adm-toast');
+  document.getElementById('adm-toast-msg').textContent=msg;
+  document.getElementById('adm-toast-icon').textContent=icon;
+  t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ══════════════════
+   AUTH GATE JS
+   ══════════════════ */
+let agPassed=false;
+
+function agStep1(){
+  const pw=document.getElementById('ag-pw').value;
+  const stored=localStorage.getItem('lxg_adm_pw')||'admin123';
+  const err=document.getElementById('ag-err1');
+  if(!pw){err.textContent='Enter password.';return}
+  if(pw!==stored){err.textContent='Wrong password. Try again.';document.getElementById('ag-pw').value='';return}
+  err.textContent='';
+  const backendOn=localStorage.getItem('lxg_backend_connected')==='true';
+  if(backendOn){
+    agShowStep(2);
+    // API_CALL: POST /api/admin/auth/initiate → sends OTP
+  } else {
+    agGrant();
+  }
+}
+function agOtpNext(inp,i){
+  inp.value=inp.value.replace(/\D/,'').slice(-1);
+  if(inp.value&&i<5){document.getElementById('ag-otp-'+(i+1)).focus()}
+}
+function agOtpFinal(){
+  const digits=[0,1,2,3,4,5].map(i=>document.getElementById('ag-otp-'+i)?.value||'').join('');
+  const btn=document.getElementById('ag-otp-btn');
+  if(btn)btn.disabled=digits.length<6;
+}
+function agStep2(){
+  // API_CALL: POST /api/admin/auth/verify-otp
+  const err=document.getElementById('ag-err2');
+  err.textContent='Backend not connected — cannot verify OTP.';
+}
+function agStep3(){/* API_CALL: WebAuthn */}
+function agStep4(){/* API_CALL: face scan */}
+function agShowStep(n){
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('ag-s'+i).style.display=i===n?'block':'none';
+    const d=document.getElementById('ag-d'+i);
+    if(d)d.className='ag-dot'+(i<n?' done':i===n?' active':'');
+  });
+}
+function adminLogout(){
+  adminConfirm('Log out of admin panel?',()=>{
+    logActivity('Admin logged out','auth');
+    agPassed=false;selectedProducts.clear();
+    document.getElementById('admin-shell').style.display='none';
+    document.getElementById('auth-gate').style.display='flex';
+    document.getElementById('ag-pw').value='';
+    agShowStep(1);
+  },'Log Out');
+}
+
+/* ══════════════════
+   NAVIGATION
+   ══════════════════ */
+const PAGES=['dashboard','analytics','orders','products','add-product','categories','inventory','bis','customers','reviews','contacts','promos','banners','settings','logs'];
+function nav(page){
+  // Close mobile sidebar when navigating
+  if(window.innerWidth<=900)closeMobSidebar();
+  PAGES.forEach(p=>{
+    document.getElementById('page-'+p)?.classList.toggle('active',p===page);
+    document.getElementById('sb-'+p)?.classList.toggle('active',p===page);
+  });
+  // Breadcrumb update
+  if(page==='dashboard')renderDashboard();
+  if(page==='analytics')renderAnalytics();
+  if(page==='orders')renderOrders();
+  if(page==='products'){buildCatSelect('prods-cat');renderProductsTable();}
+  if(page==='add-product'){buildCatSelect('ap-cat',true);apCatChanged();}
+  if(page==='categories')renderCategories();
+  if(page==='inventory'){buildCatSelect('inv-cat');renderInventory();}
+  if(page==='bis')renderBIS();
+  if(page==='customers')renderCustomers();
+  if(page==='reviews')renderReviews();
+  if(page==='contacts')renderContactMsgs();
+  if(page==='promos')renderPromos();
+  if(page==='banners')renderBanners();
+  if(page==='settings')initSettings();
+  if(page==='logs')renderLog();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  const mc=document.getElementById('main-content');
+  if(window.innerWidth>900){
+    sb.classList.toggle('collapsed');
+    mc.classList.toggle('expanded');
+  } else {
+    const isOpen=sb.classList.contains('mob-open');
+    if(isOpen){closeMobSidebar()}else{openMobSidebar()}
+  }
+}
+function openMobSidebar(){
+  document.getElementById('sidebar').classList.add('mob-open');
+  document.getElementById('mob-sidebar-overlay').classList.add('show');
+  document.body.classList.add('no-scroll');
+}
+function closeMobSidebar(){
+  document.getElementById('sidebar').classList.remove('mob-open');
+  document.getElementById('mob-sidebar-overlay').classList.remove('show');
+  document.body.classList.remove('no-scroll');
+}
+
+/* ══════════════════
+   LOAD DATA
+   ══════════════════ */
+function loadAdminData(){
+  const saved=JSON.parse(localStorage.getItem('lxg_products')||'null');
+  if(saved)products=saved; else products=defaultProducts();
+  const sc=JSON.parse(localStorage.getItem('lxg_cats')||'null');
+  if(sc)categories=sc;
+  const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  const newOrders=orders.filter(o=>o.status==='placed').length;
+  const reviews=JSON.parse(localStorage.getItem('lxg_user_reviews')||'[]');
+  const pendingRevs=reviews.filter(r=>!r.approved).length;
+  const bisItems=JSON.parse(localStorage.getItem('lxg_bis')||'[]');
+  const contactMsgs=JSON.parse(localStorage.getItem('lxg_contact_msgs')||'[]');
+  const unreadMsgs=contactMsgs.filter(m=>!m.read).length;
+  const contactsBadge=document.getElementById('sb-contacts-badge');
+  if(contactsBadge){contactsBadge.textContent=unreadMsgs;contactsBadge.style.display=unreadMsgs?'flex':'none';}
+  // Sidebar badges
+  const ordersBadge=document.getElementById('sb-orders-badge');
+  const reviewsBadge=document.getElementById('sb-reviews-badge');
+  const bisBadge=document.getElementById('sb-bis-badge');
+  if(ordersBadge){ordersBadge.textContent=newOrders;ordersBadge.style.display=newOrders?'flex':'none';}
+  if(reviewsBadge){reviewsBadge.textContent=pendingRevs;reviewsBadge.style.display=pendingRevs?'flex':'none';}
+  if(bisBadge){bisBadge.textContent=bisItems.length;bisBadge.style.display=bisItems.length?'flex':'none';}
+  const notifDot=document.getElementById('tb-notif-dot');
+  if(notifDot)notifDot.classList.toggle('show',newOrders>0||pendingRevs>0);
+  // Backend status
+  const backendOn=localStorage.getItem('lxg_backend_connected')==='true';
+  const dot=document.getElementById('sb-status-dot');
+  const txt=document.getElementById('sb-status-text');
+  if(dot)dot.className='sb-status-dot '+(backendOn?'live':'offline');
+  if(txt)txt.textContent=backendOn?'Backend Live':'Backend Offline';
+  // Admin name
+  const name=localStorage.getItem('lxg_admin_display_name')||'Admin';
+  document.getElementById('tb-admin-name').textContent=name;
+  document.getElementById('sb-admin-name').textContent=name;
+  // Build notifications
+  buildNotifications(orders,pendingRevs,products);
+  renderDashboard();
+}
+
+function defaultProducts(){
+  return JSON.parse(localStorage.getItem('lxg_products')||'null')||[
+    {id:'p1',name:'Strike Pro Training Tee',category:'Apparel',price:1999,oldPrice:2999,img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=200&q=70',badge:'hot',sizes:['S','M','L','XL'],colors:['Black','Red'],desc:'Moisture-wicking performance tee.',rating:4.8,reviews:124,stock:42},
+    {id:'p3',name:'Predator Running Shoes',category:'Footwear',price:8999,oldPrice:11999,img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&q=70',badge:'hot',sizes:['8','9','10'],colors:['Black/Red'],desc:'Carbon-plate running shoes.',rating:4.9,reviews:210,stock:15},
+    {id:'p6',name:'Whey Protein 2kg',category:'Nutrition',price:3999,oldPrice:5499,img:'https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=200&q=70',badge:'hot',sizes:['2kg'],colors:['Chocolate'],desc:'25g protein per serving.',rating:4.8,reviews:312,stock:80},
+  ];
+}
+
+/* ══════════════════
+   DASHBOARD
+   ══════════════════ */
+function renderDashboard(){
+  const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const totalRev=orders.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+(o.total||o.subtotal||0),0);
+  const pending=orders.filter(o=>['placed','processing','packed'].includes(o.status)).length;
+  const delivered=orders.filter(o=>o.status==='delivered').length;
+  const lowStock=products.filter(p=>(p.stock??100)<=5&&(p.stock??100)>0).length;
+  document.getElementById('dash-stats').innerHTML=[
+    {num:'₹'+totalRev.toLocaleString(),label:'Total Revenue',sub:orders.length+' orders',cls:'red'},
+    {num:orders.length,label:'Total Orders',sub:pending+' pending',cls:'blue'},
+    {num:delivered,label:'Delivered',sub:Math.round(delivered/Math.max(orders.length,1)*100)+'% rate',cls:'green'},
+    {num:products.length,label:'Products',sub:lowStock+' low stock',cls:'amber'},
+    {num:categories.length,label:'Categories',sub:'Active',cls:'red'},
+    {num:(JSON.parse(localStorage.getItem('lxg_user_reviews')||'[]')).filter(r=>!r.approved).length,label:'Pending Reviews',sub:'Need approval',cls:'amber'},
+    {num:(JSON.parse(localStorage.getItem('lxg_udb')||'[]')).length,label:'Customers',sub:'Registered',cls:'blue'},
+    {num:orders.filter(o=>o.status==='placed').length,label:'New Orders',sub:'Awaiting action',cls:'red'},
+  ].map(s=>'<div class="stat-card '+s.cls+'"><div class="sc-label">'+s.label+'</div><div class="sc-num">'+s.num+'</div><div class="sc-sub">'+s.sub+'</div></div>').join('');
+
+  // Mini bar chart — last 7 days
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const ordersByDay=days.map((_,i)=>orders.filter(o=>{const d=new Date(o.dateTime||o.date);return(new Date()-d)<(7-i)*86400000&&(new Date()-d)>=(6-i)*86400000}).length);
+  const revByDay=days.map((_,i)=>orders.filter(o=>{const d=new Date(o.dateTime||o.date);return(new Date()-d)<(7-i)*86400000&&(new Date()-d)>=(6-i)*86400000}).reduce((a,o)=>a+(o.total||0),0));
+  const maxO=Math.max(...ordersByDay,1);const maxR=Math.max(...revByDay,1);
+  document.getElementById('dash-orders-chart').innerHTML=ordersByDay.map(v=>'<div class="bar" style="height:'+Math.max(4,v/maxO*100)+'%" title="'+v+' orders"></div>').join('');
+  document.getElementById('dash-orders-labels').innerHTML=days.map((d,i)=>'<div class="bar-label">'+d+'<br><span style="color:var(--white2)">'+ordersByDay[i]+'</span></div>').join('');
+  document.getElementById('dash-rev-chart').innerHTML=revByDay.map(v=>'<div class="bar" style="height:'+Math.max(4,v/maxR*100)+'%;background:#3b82f6" title="₹'+v+'"></div>').join('');
+  document.getElementById('dash-rev-labels').innerHTML=days.map((d,i)=>'<div class="bar-label">'+d+'<br><span style="color:var(--white2)">'+(revByDay[i]?'₹'+revByDay[i].toLocaleString():'—')+'</span></div>').join('');
+
+  // Recent orders
+  const recent=orders.slice(0,5);
+  document.getElementById('dash-recent-orders').innerHTML=recent.length?recent.map(o=>{
+    const s=ORDER_STATUS[o.status]||{label:o.status,icon:'📋'};
+    return '<div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--border)">'
+      +'<div style="font-family:var(--fd);font-size:.95rem;color:var(--red);min-width:80px">#'+o.id+'</div>'
+      +'<div style="flex:1;min-width:0"><div style="font-family:var(--fc);font-size:.78rem;font-weight:700;color:var(--white2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(o.customer?.name||'Guest')+'</div>'
+      +'<div style="font-family:var(--fc);font-size:.6rem;color:var(--grey3)">'+o.date+'</div></div>'
+      +'<div style="font-family:var(--fd);font-size:.95rem;color:var(--white)">₹'+(o.total||0).toLocaleString()+'</div>'
+      +'<span class="status-badge '+o.status+'">'+s.icon+' '+s.label+'</span>'
+      +'</div>';
+  }).join(''):'<div style="font-family:var(--fc);font-size:.8rem;color:var(--grey);letter-spacing:.1em">No orders yet</div>';
+
+  // Low stock
+  const low=products.filter(p=>(p.stock??100)<=10).sort((a,b)=>(a.stock??100)-(b.stock??100)).slice(0,6);
+  document.getElementById('dash-low-stock').innerHTML=low.length?low.map(p=>{
+    const s=p.stock??100;
+    return '<div style="display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--border)">'
+      +'<img src="'+p.img+'" style="width:32px;height:32px;object-fit:cover;border:1px solid var(--border);flex-shrink:0">'
+      +'<div style="flex:1;min-width:0"><div style="font-family:var(--fc);font-size:.78rem;font-weight:700;color:var(--white2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+p.name+'</div>'
+      +'<div style="font-family:var(--fc);font-size:.6rem;color:var(--grey3)">'+p.category+'</div></div>'
+      +'<div style="font-family:var(--fd);font-size:1rem;color:'+(s===0?'var(--red)':s<=5?'var(--red)':'#f59e0b')+'">'+( s===0?'OUT':s+' left')+'</div>'
+      +'</div>';
+  }).join(''):'<div style="font-family:var(--fc);font-size:.8rem;color:#22c55e;letter-spacing:.1em">All products well stocked ✓</div>';
+}
+
+/* ══════════════════
+   ORDERS
+   ══════════════════ */
+let ordersStatusFilter='all';
+function ordFilter(status,btn){
+  ordersStatusFilter=status;
+  document.querySelectorAll('#orders-filter-row button').forEach(b=>{b.className='adm-btn b-out';b.style.fontSize='.63rem';b.style.padding='.28rem .75rem'});
+  btn.className='adm-btn b-red';btn.style.fontSize='.63rem';btn.style.padding='.28rem .75rem';
+  renderOrders();
+}
+function renderOrderCard(o){
+  const s=ORDER_STATUS[o.status]||{label:o.status,icon:'📋'};
+  const total=o.total||((o.subtotal||0)+(o.shippingCharge||0));
+  const itemCount=(o.items||[]).reduce((a,x)=>a+(x.qty||1),0);
+  const addrStr=o.address?[o.address.addr1,o.address.area,o.address.city,o.address.state,o.address.pin].filter(Boolean).join(', '):'—';
+  return '<div class="order-row">'
+    +'<div class="order-row-head" onclick="toggleOrderRow(\''+o.id+'\')">'
+      +'<div style="font-family:var(--fd);font-size:1.05rem;color:var(--red);min-width:90px">#'+o.id+'</div>'
+      +'<div style="flex:1;min-width:0"><div style="font-family:var(--fc);font-size:.85rem;font-weight:700;color:var(--white2)">'+(o.customer?.name||'Guest')+'</div>'
+        +'<div style="font-family:var(--fc);font-size:.6rem;color:var(--grey3)">'+(o.customer?.phone||'')+(o.customer?.email?' · '+o.customer.email:'')+'</div></div>'
+      +'<div style="font-size:.72rem;color:var(--grey3);flex-shrink:0">'+o.date+'</div>'
+      +'<div style="font-family:var(--fc);font-size:.65rem;color:var(--grey3);flex-shrink:0">'+itemCount+' item'+(itemCount===1?'':'s')+'</div>'
+      +'<div style="font-family:var(--fd);font-size:1.1rem;color:var(--white);flex-shrink:0">₹'+total.toLocaleString()+'</div>'
+      +'<span class="status-badge '+o.status+'">'+s.icon+' '+s.label+'</span>'
+      +'<div style="font-family:var(--fc);font-size:.65rem;color:var(--grey3)">▼</div>'
+    +'</div>'
+    +'<div class="order-row-body" id="orb-'+o.id+'">'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">'
+        // Left: items + address
+        +'<div>'
+          +'<div style="font-family:var(--fc);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey);margin-bottom:.4rem">Items</div>'
+          +(o.items||[]).map(item=>'<div style="display:flex;align-items:center;gap:.5rem;padding:.4rem;background:var(--black4);border:1px solid var(--border);margin-bottom:2px">'
+            +'<img src="'+(item.img||'')+'" style="width:36px;height:36px;object-fit:cover;border:1px solid var(--border);flex-shrink:0">'
+            +'<div style="flex:1;min-width:0"><div style="font-family:var(--fc);font-size:.78rem;font-weight:700;color:var(--white2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+item.name+'</div>'
+            +'<div style="font-family:var(--fc);font-size:.6rem;color:var(--grey3)">'+(item.size?'Size: '+item.size:'')+(item.color?' · '+item.color:'')+'</div></div>'
+            +'<div style="font-family:var(--fc);font-size:.72rem;color:var(--grey2);flex-shrink:0">×'+item.qty+'</div>'
+            +'<div style="font-family:var(--fd);font-size:.95rem;color:var(--red);flex-shrink:0">₹'+(item.lineTotal||item.price*item.qty||0).toLocaleString()+'</div>'
+          +'</div>').join('')
+          +'<div style="margin-top:.7rem;font-family:var(--fc);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey);margin-bottom:.3rem">Delivery Address</div>'
+          +'<div style="font-size:.78rem;color:var(--grey2);line-height:1.7;padding:.55rem .75rem;background:var(--black4);border:1px solid var(--border);border-left:2px solid var(--border-red);white-space:pre-line">'
+          +(o.address?[o.address.name,o.address.phone,o.address.addr1,o.address.addr2,o.address.area,o.address.landmark?'Near: '+o.address.landmark:'',o.address.village,(o.address.city||'')+(o.address.pin?' — '+o.address.pin:''),(o.address.state||'')+', India'].filter(Boolean).join('\n'):addrStr)
+          +'</div>'
+        +'</div>'
+        // Right: summary + status + actions
+        +'<div>'
+          +'<div style="font-family:var(--fc);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey);margin-bottom:.4rem">Order Summary</div>'
+          +'<div style="background:var(--black4);border:1px solid var(--border);padding:.65rem .9rem;margin-bottom:.6rem">'
+            +'<div style="display:flex;justify-content:space-between;padding:.22rem 0;font-size:.76rem;color:var(--grey2);border-bottom:1px solid var(--border)"><span>Subtotal</span><span>₹'+(o.subtotal||0).toLocaleString()+'</span></div>'
+            +'<div style="display:flex;justify-content:space-between;padding:.22rem 0;font-size:.76rem;color:var(--grey2);border-bottom:1px solid var(--border)"><span>Shipping ('+(o.delivery==='exp'?'Express':o.delivery==='same'?'Same Day':'Standard')+')</span><span>'+(o.shippingCharge===0?'FREE':'₹'+(o.shippingCharge||0))+'</span></div>'
+            +(o.promoDiscount?'<div style="display:flex;justify-content:space-between;padding:.22rem 0;font-size:.76rem;color:#22c55e"><span>Discount</span><span>−₹'+o.promoDiscount+'</span></div>':'')
+            +'<div style="display:flex;justify-content:space-between;padding:.3rem 0;font-family:var(--fd);font-size:1.05rem;color:var(--white)"><span>Total</span><span style="color:var(--red)">₹'+total.toLocaleString()+'</span></div>'
+          +'</div>'
+          +'<div style="font-family:var(--fc);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey);margin-bottom:.4rem">Payment · Carrier</div>'
+          +'<div style="font-family:var(--fc);font-size:.78rem;font-weight:700;color:var(--white2)">'+(o.payment?.method||'').toUpperCase()+' · '+(o.payment?.detail||'')+'</div>'
+          +'<div style="font-family:var(--fc);font-size:.68rem;color:var(--grey3);margin-top:.15rem">'+(o.carrier||'')+(o.trackingCode?' · '+o.trackingCode:'')+'</div>'
+          +(o.estimatedDelivery?'<div style="font-family:var(--fc);font-size:.68rem;color:var(--red);margin-top:.1rem">Est: '+o.estimatedDelivery+'</div>':'')
+          +'<div style="margin-top:.8rem">'
+            +'<div style="font-family:var(--fc);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey);margin-bottom:.3rem">Update Status</div>'
+            +'<div style="display:flex;gap:.4rem;flex-wrap:wrap">'
+              +'<select class="fi" id="ostsel-'+o.id+'" style="flex:1;font-size:.75rem;padding:.4rem .6rem">'
+              +Object.entries(ORDER_STATUS).map(([k,v])=>'<option value="'+k+'"'+(k===o.status?' selected':'')+'>'+v.icon+' '+v.label+'</option>').join('')
+              +'</select>'
+              +'<button class="adm-btn b-red" style="font-size:.65rem;padding:.4rem .8rem" onclick="updateOrderStatus(\''+o.id+'\')">Update</button>'
+            +'</div>'
+          +'</div>'
+          +'<div style="margin-top:.6rem">'
+            +'<div style="font-family:var(--fc);font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--grey);margin-bottom:.3rem">Internal Note</div>'
+            +'<div style="display:flex;gap:.4rem">'
+              +'<input class="fi" id="onote-'+o.id+'" value="'+(o.notes||'')+'" placeholder="Note..." style="flex:1;font-size:.8rem">'
+              +'<button class="adm-btn b-out" style="font-size:.63rem;padding:.35rem .7rem" onclick="saveOrderNote(\''+o.id+'\')">Save</button>'
+            +'</div>'
+          +'</div>'
+          +'<div style="display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap">'
+            +'<button class="adm-btn b-out" style="font-size:.63rem;padding:.32rem .75rem" onclick="printOrder(\''+o.id+'\')">🖨 Print Invoice</button>'
+            +'<button class="adm-btn b-out" style="font-size:.63rem;padding:.32rem .75rem" onclick="openRefundModal(\''+o.id+'\','+total+')">↩ Refund</button>'
+            +'<button class="adm-btn b-out" style="font-size:.63rem;padding:.32rem .75rem;color:var(--red);border-color:var(--border-red)" onclick="adminConfirm(\'Cancel order #'+o.id+'?\',()=>doCancel(\''+o.id+'\'))">Cancel Order</button>'
+          +'</div>'
+        +'</div>'
+      +'</div>'
+      // Status history
+      +(o.statusHistory?.length?'<div style="font-family:var(--fc);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);margin-bottom:.35rem">Status History</div>'
+        +'<div style="display:flex;flex-direction:column;gap:2px">'
+        +o.statusHistory.map(h=>'<div style="display:flex;align-items:center;gap:.6rem;padding:.25rem .6rem;background:var(--black4);border-left:2px solid var(--border)">'
+          +'<span style="font-family:var(--fc);font-size:.58rem;color:var(--grey3);flex-shrink:0;min-width:90px">'+new Date(h.time).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</span>'
+          +'<span class="status-badge '+h.status+'" style="font-size:.52rem;padding:.1rem .4rem">'+(ORDER_STATUS[h.status]?.icon||'')+ ' '+(ORDER_STATUS[h.status]?.label||h.status)+'</span>'
+          +(h.note?'<span style="font-size:.72rem;color:var(--grey3)">'+h.note+'</span>':'')
+        +'</div>').join('')
+        +'</div>':'')
+    +'</div>'
+  +'</div>';
+}
+function toggleOrderRow(id){document.getElementById('orb-'+id)?.classList.toggle('open')}
+function updateOrderStatus(orderId){
+  const newStatus=document.getElementById('ostsel-'+orderId)?.value;
+  if(!newStatus)return;
+  const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  const o=orders.find(x=>x.id===orderId);if(!o)return;
+  o.status=newStatus;
+  if(!o.statusHistory)o.statusHistory=[];
+  o.statusHistory.unshift({status:newStatus,time:new Date().toISOString(),note:'Updated by admin'});
+  // Update timeline
+  const stepMap={placed:0,processing:1,packed:1,in_transit:2,out_for_delivery:3,delivered:4};
+  const step=stepMap[newStatus]||0;
+  if(o.timeline)o.timeline.forEach((t,i)=>{t.done=i<step;t.active=i===step;if(i<step&&!t.time)t.time=new Date().toLocaleString('en-IN')});
+  // Sync to user's order list
+  if(o.customer?.email){
+    const uk='lxg_orders_'+o.customer.email;
+    const uo=JSON.parse(localStorage.getItem(uk)||'[]');
+    const found=uo.find(x=>x.id===orderId);
+    if(found){found.status=newStatus;localStorage.setItem(uk,JSON.stringify(uo));}
+  }
+  localStorage.setItem('lxg_placed_orders',JSON.stringify(orders));
+  // API_CALL: PUT /api/admin/orders/:id/status
+  logActivity('Order #'+orderId+' → '+(ORDER_STATUS[newStatus]?.label||newStatus),'order');
+  aToast('Order updated → '+(ORDER_STATUS[newStatus]?.label||newStatus),(ORDER_STATUS[newStatus]?.icon||'✓'));
+  renderOrders();
+}
+function saveOrderNote(id){
+  const note=document.getElementById('onote-'+id)?.value||'';
+  const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  const o=orders.find(x=>x.id===id);if(o){o.notes=note;localStorage.setItem('lxg_placed_orders',JSON.stringify(orders));}
+  aToast('Note saved','📝');
+}
+function cancelOrder(id){adminConfirm('Cancel order #'+id+'?',()=>doCancel(id))}
+function printOrder(orderId){
+  const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  const o=orders.find(x=>x.id===orderId);if(!o)return;
+  const total=o.total||((o.subtotal||0)+(o.shippingCharge||0));
+  const w=window.open('','_blank','width=620,height=850');
+  w.document.write(`<html><head><title>Invoice #${o.id}</title><style>body{font-family:Arial,sans-serif;padding:2rem;max-width:560px;margin:0 auto;color:#111}h2{color:#E8000D}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #ddd;padding:.45rem .7rem;font-size:.82rem}th{background:#f5f5f5;font-weight:700;text-align:left}.badge{background:#E8000D;color:#fff;padding:.15rem .5rem;font-size:.7rem}</style></head><body>`);
+  w.document.write(`<h2>LegionXGear</h2><h3>Invoice / Order Slip</h3><p><strong>Order #${o.id}</strong> &nbsp;<span class="badge">${ORDER_STATUS[o.status]?.label||o.status}</span></p><p>Date: ${o.date}</p><hr>`);
+  w.document.write(`<p><strong>Customer</strong><br>${o.customer?.name||''}<br>${o.customer?.phone||''}<br>${o.customer?.email||''}</p>`);
+  if(o.address)w.document.write(`<p><strong>Delivery Address</strong><br>${[o.address.addr1,o.address.addr2,o.address.area,o.address.city,o.address.state,o.address.pin].filter(Boolean).join(', ')}</p>`);
+  w.document.write(`<table><tr><th>Product</th><th>Size</th><th>Qty</th><th>Price</th></tr>`);
+  (o.items||[]).forEach(item=>w.document.write(`<tr><td>${item.name}</td><td>${item.size||'—'}</td><td>${item.qty}</td><td>₹${(item.lineTotal||item.price*item.qty||0).toLocaleString()}</td></tr>`));
+  w.document.write(`<tr><td colspan="3"><strong>Subtotal</strong></td><td>₹${(o.subtotal||0).toLocaleString()}</td></tr>`);
+  w.document.write(`<tr><td colspan="3">Shipping</td><td>${o.shippingCharge===0?'FREE':'₹'+(o.shippingCharge||0)}</td></tr>`);
+  w.document.write(`<tr><td colspan="3"><strong>Total</strong></td><td><strong>₹${total.toLocaleString()}</strong></td></tr></table>`);
+  w.document.write(`<p>Payment: ${(o.payment?.method||'').toUpperCase()} · ${o.payment?.detail||''}</p><p>Tracking: ${o.carrier||''} · ${o.trackingCode||''}</p>`);
+  w.document.write(`</body></html>`);w.document.close();w.print();
+}
+function exportOrdersCSV(){
+  const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  if(!orders.length){aToast('No orders to export','⚠️');return}
+  const rows=[['Order ID','Date','Customer','Phone','Email','Items','Subtotal','Shipping','Total','Status','PIN','City','State','Payment','Tracking']];
+  orders.forEach(o=>{const total=o.total||((o.subtotal||0)+(o.shippingCharge||0));rows.push([o.id,o.date,o.customer?.name||'',o.customer?.phone||'',o.customer?.email||'',(o.items||[]).map(i=>i.name+'×'+i.qty).join('|'),o.subtotal||0,o.shippingCharge||0,total,o.status||'',o.address?.pin||'',o.address?.city||'',o.address?.state||'',o.payment?.method||'',o.trackingCode||''])});
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='LXG_Orders_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  aToast('CSV exported!','📊');logActivity('Orders CSV exported','export');
+}
+
+/* ══════════════════
+   PRODUCTS
+   ══════════════════ */
+function buildCatSelect(id,addAll){
+  const el=document.getElementById(id);if(!el)return;
+  const pv=el.value;
+  el.innerHTML=(addAll?'':'<option value="">All Categories</option>')+categories.map(c=>'<option'+(c===pv?' selected':'')+'>'+c+'</option>').join('');
+}
+let selectedProducts=new Set();
+function renderProductsTable(){
+  const q=(document.getElementById('prods-search')?.value||'').toLowerCase();
+  const cat=document.getElementById('prods-cat')?.value||'';
+  const sf=document.getElementById('prods-stock-filter')?.value||'';
+  let list=products.filter(p=>{
+    const mQ=!q||p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q);
+    const mC=!cat||p.category===cat;
+    const s=p.stock??100;
+    const mS=!sf||(sf==='low'&&s<=5&&s>0)||(sf==='out'&&s<=0);
+    return mQ&&mC&&mS;
+  });
+  const cnt=document.getElementById('prods-count');
+  if(cnt)cnt.textContent=list.length+' products';
+  document.getElementById('prods-tbody').innerHTML=list.map(p=>{
+    const s=p.stock??100;
+    const stars='★'.repeat(Math.round(p.rating||0))+'☆'.repeat(5-Math.round(p.rating||0));
+    const checked=selectedProducts.has(p.id);
+    return '<tr>'
+      +'<td><input type="checkbox" '+(checked?'checked':'')+' onchange="toggleProdSelect(\''+p.id+'\',this)" style="accent-color:var(--red)"></td>'
+      +'<td><img src="'+p.img+'" style="width:38px;height:38px;object-fit:cover;border:1px solid var(--border)"></td>'
+      +'<td class="td-name">'+p.name+'</td>'
+      +'<td>'+p.category+'</td>'
+      +'<td class="td-price">₹'+p.price.toLocaleString()+(p.oldPrice?'<br><span style="font-size:.7rem;color:var(--grey);text-decoration:line-through">₹'+p.oldPrice.toLocaleString()+'</span>':'')+'</td>'
+      +'<td><span style="color:var(--amber);font-size:.75rem">'+(p.rating||'—')+'</span> <span style="color:var(--grey3);font-size:.6rem">('+( p.reviews||0)+')</span></td>'
+      +'<td class="td-stock"><div class="stock-ctrl"><button class="stock-btn" onclick="adjStock(\''+p.id+'\',-1)">−</button><span class="stock-num'+(s<=0?' stock-out':s<=5?' stock-low':' stock-ok')+'" id="sn-'+p.id+'">'+( s<=0?'OUT':s)+'</span><button class="stock-btn" onclick="adjStock(\''+p.id+'\',1)">+</button></div></td>'
+      +'<td>'+(p.badge?'<span class="status-badge placed" style="font-size:.58rem">'+p.badge+'</span>':'-')+'</td>'
+      +'<td><div style="display:flex;gap:.3rem;flex-wrap:wrap">'
+        +'<button class="adm-btn b-out" style="font-size:.6rem;padding:.28rem .65rem" onclick="editProduct(\''+p.id+'\')">Edit</button>'
+        +'<button class="adm-btn b-out" style="font-size:.6rem;padding:.28rem .65rem" onclick="duplicateProduct(\''+p.id+'\')" title="Duplicate">⧉</button>'
+        +'<button class="adm-btn b-out" style="font-size:.6rem;padding:.28rem .65rem;color:var(--red);border-color:var(--border-red)" onclick="adminConfirm(\'Delete \'+\''+p.name.replace(/'/g,'\\\'')+'\'?\',()=>deleteProduct(\''+p.id+'\'))">Del</button>'
+      +'</div></td>'
+    +'</tr>';
+  }).join('');
+  // Update bulk bar
+  updateBulkBar();
+}
+function toggleProdSelect(id,cb){if(cb.checked)selectedProducts.add(id);else selectedProducts.delete(id);updateBulkBar()}
+function prodSelectAll(cb){
+  const rows=document.querySelectorAll('#prods-tbody input[type=checkbox]');
+  rows.forEach(r=>{r.checked=cb.checked;const id=r.closest('tr')?.querySelector('td:nth-child(3)')?.textContent});
+  // Re-build selected from visible rows
+  selectedProducts.clear();
+  if(cb.checked){
+    const q=(document.getElementById('prods-search')?.value||'').toLowerCase();
+    const cat=document.getElementById('prods-cat')?.value||'';
+    products.filter(p=>(!q||p.name.toLowerCase().includes(q))&&(!cat||p.category===cat)).forEach(p=>selectedProducts.add(p.id));
+  }
+  updateBulkBar();
+}
+function updateBulkBar(){
+  const bar=document.getElementById('prod-bulk-bar');
+  const cnt=document.getElementById('prod-bulk-count');
+  if(bar)bar.classList.toggle('show',selectedProducts.size>0);
+  if(cnt)cnt.textContent=selectedProducts.size+' selected';
+}
+function bulkDeleteProducts(){
+  if(!selectedProducts.size)return;
+  adminConfirm('Delete '+selectedProducts.size+' product(s)?',()=>{
+    products=products.filter(p=>!selectedProducts.has(p.id));
+    saveP();selectedProducts.clear();renderProductsTable();
+    aToast(selectedProducts.size+' products deleted','🗑️');
+    logActivity('Bulk deleted '+selectedProducts.size+' products','product');
+  });
+}
+function bulkSetBadge(){
+  if(!selectedProducts.size)return;
+  const badge=prompt('Badge for selected products (new/hot/few/sale or leave empty to clear):');
+  if(badge===null)return;
+  products.filter(p=>selectedProducts.has(p.id)).forEach(p=>p.badge=badge||'');
+  saveP();renderProductsTable();aToast('Badge updated for '+selectedProducts.size+' products','✓');
+}
+function duplicateProduct(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  const dup={...JSON.parse(JSON.stringify(p)),id:'p'+Date.now(),name:'[Copy] '+p.name,stock:0};
+  products.push(dup);saveP();renderProductsTable();
+  aToast('Product duplicated — edit to update details','✓');
+  logActivity('Duplicated product: '+p.name,'product');
+}
+function adjStock(id,delta){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  if(p.stock===undefined)p.stock=100;
+  p.stock=Math.max(0,p.stock+delta);
+  saveP();
+  const el=document.getElementById('sn-'+id);
+  if(el){el.textContent=p.stock<=0?'OUT':p.stock;el.className='stock-num'+(p.stock<=0?' stock-out':p.stock<=5?' stock-low':' stock-ok');}
+  // API_CALL: PUT /api/admin/stock/:id
+}
+function deleteProduct(id){
+  products=products.filter(p=>p.id!==id);saveP();selectedProducts.delete(id);renderProductsTable();
+  logActivity('Product deleted: '+id,'product');aToast('Product deleted','🗑️');
+}
+function doCancel(id){
+  const el=document.getElementById('ostsel-'+id);if(el)el.value='cancelled';
+  updateOrderStatus(id);
+}
+function editProduct(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  nav('add-product');
+  editingProductId=id;
+  document.getElementById('ap-page-title').textContent='Edit Product';
+  document.getElementById('ap-eyebrow').textContent='Editing';
+  const banner=document.getElementById('ap-edit-banner');
+  banner.style.display='flex';document.getElementById('ap-edit-name').textContent=p.name;
+  document.getElementById('ap-name').value=p.name;
+  document.getElementById('ap-cat').value=p.category;apCatChanged();
+  document.getElementById('ap-price').value=p.price;
+  document.getElementById('ap-oldprice').value=p.oldPrice||'';
+  document.getElementById('ap-desc').value=p.desc||'';
+  document.getElementById('ap-stock').value=p.stock??100;
+  document.getElementById('ap-badge').value=p.badge||'';
+  document.getElementById('ap-img').value=p.img.startsWith('data:')?'':p.img;
+  if(p.img.startsWith('data:')){apImgBase64=p.img;const pr=document.getElementById('ap-img-preview');pr.src=p.img;pr.classList.add('show');}
+  else apPreviewImg(p.img);
+  apSizes=[...(p.sizes||[])];apColors=[...(p.colors||[])];
+  renderApTags('size');renderApTags('color');
+  setTimeout(()=>{
+    document.querySelectorAll('#ap-size-presets .size-preset').forEach(b=>{if(apSizes.includes(b.textContent))b.classList.add('active')});
+    document.querySelectorAll('#ap-color-presets .size-preset').forEach(b=>{if(apColors.includes(b.textContent))b.classList.add('active')});
+  },60);
+}
+
+/* ── ADD / EDIT PRODUCT FORM ── */
+let editingProductId=null,apSizes=[],apColors=[],apImgBase64='';
+function apCatChanged(){
+  const cat=document.getElementById('ap-cat')?.value||'';
+  const cfg=getCfg(cat);
+  const sl=document.getElementById('ap-size-label');if(sl)sl.textContent=cfg.sizeLabel;
+  const sh=document.getElementById('ap-size-hint');if(sh)sh.textContent='';
+  const cl=document.getElementById('ap-color-label');if(cl)cl.textContent=cfg.colorLabel;
+  renderApPresets('ap-size-presets',cfg.sizePresets,'size');
+  renderApPresets('ap-color-presets',cfg.colorPresets,'color');
+}
+function renderApPresets(id,presets,type){
+  const el=document.getElementById(id);if(!el)return;
+  el.innerHTML=presets.map(p=>'<button class="size-preset" onclick="apTogglePreset(this,\''+p.replace(/'/g,"\\'")+"','"+type+"')\">"+p+'</button>').join('');
+}
+function apTogglePreset(btn,val,type){
+  const arr=type==='size'?apSizes:apColors;
+  const i=arr.indexOf(val);if(i>-1){arr.splice(i,1);btn.classList.remove('active')}else{arr.push(val);btn.classList.add('active')}
+  renderApTags(type);
+}
+function apAddCustomSize(){const inp=document.getElementById('ap-custom-size');const v=inp.value.trim();if(!v)return;if(!apSizes.includes(v))apSizes.push(v);inp.value='';renderApTags('size')}
+function apAddCustomColor(){const inp=document.getElementById('ap-custom-color');const v=inp.value.trim();if(!v)return;if(!apColors.includes(v))apColors.push(v);inp.value='';renderApTags('color')}
+function renderApTags(type){
+  const arr=type==='size'?apSizes:apColors;
+  const id=type==='size'?'ap-size-tags':'ap-color-tags';
+  const el=document.getElementById(id);if(!el)return;
+  if(!arr.length){el.innerHTML='<span style="font-family:var(--fc);font-size:.63rem;color:var(--grey3);align-self:center">No '+(type==='size'?'sizes':'options')+' added</span>';return}
+  el.innerHTML=arr.map((v,i)=>'<div class="size-tag">'+v+'<button onclick="apRemoveTag('+i+',\''+type+'\')">✕</button></div>').join('');
+}
+function apRemoveTag(i,type){if(type==='size')apSizes.splice(i,1);else apColors.splice(i,1);renderApTags(type)}
+function apImgTab(mode,btn){
+  document.querySelectorAll('.img-tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  document.getElementById('ap-img-url-wrap').style.display=mode==='url'?'block':'none';
+  document.getElementById('ap-img-upload-wrap').style.display=mode==='upload'?'block':'none';
+}
+function apPreviewImg(url){const p=document.getElementById('ap-img-preview');if(url){p.src=url;p.classList.add('show')}else p.classList.remove('show');apImgBase64=''}
+function apHandleImgFile(inp){const f=inp.files[0];if(!f)return;if(f.size>5*1024*1024){aToast('Image too large (max 5MB)','⚠️');return}const r=new FileReader();r.onload=e=>{apImgBase64=e.target.result;const p=document.getElementById('ap-img-preview');p.src=apImgBase64;p.classList.add('show')};r.readAsDataURL(f)}
+function apDropImg(e){e.preventDefault();document.getElementById('ap-drop-zone').classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){const fi={files:[f]};apHandleImgFile(fi)}}
+function saveProduct(){
+  const name=document.getElementById('ap-name')?.value.trim();
+  const cat=document.getElementById('ap-cat')?.value;
+  const price=parseInt(document.getElementById('ap-price')?.value);
+  const oldPr=parseInt(document.getElementById('ap-oldprice')?.value)||0;
+  const desc=document.getElementById('ap-desc')?.value.trim();
+  const stock=parseInt(document.getElementById('ap-stock')?.value)||100;
+  const badge=document.getElementById('ap-badge')?.value;
+  const img=apImgBase64||document.getElementById('ap-img')?.value.trim();
+  if(!name||!cat||!price||!img){aToast('Name, Category, Price and Image are required!','⚠️');return}
+  const p={
+    id:editingProductId||'p'+Date.now(),name,category:cat,price,
+    oldPrice:oldPr||undefined,desc,img,stock,badge:badge||'',
+    sizes:apSizes.length?[...apSizes]:['One Size'],
+    colors:apColors.length?[...apColors]:['Default'],
+    rating:editingProductId?(products.find(x=>x.id===editingProductId)?.rating||4.5):4.5,
+    reviews:editingProductId?(products.find(x=>x.id===editingProductId)?.reviews||0):0,
+  };
+  if(editingProductId){const idx=products.findIndex(x=>x.id===editingProductId);if(idx>-1)products[idx]=p}
+  else products.push(p);
+  saveP();
+  // API_CALL: POST /api/admin/products (create) or PUT /api/admin/products/:id (update)
+  logActivity((editingProductId?'Updated':'Created')+' product: '+name,'product');
+  aToast(editingProductId?'Product updated!':'Product added!','✓');
+  clearProductForm();nav('products');
+}
+function clearProductForm(){
+  editingProductId=null;apSizes=[];apColors=[];apImgBase64='';
+  ['ap-name','ap-price','ap-oldprice','ap-desc','ap-img','ap-custom-size','ap-custom-color','ap-stock'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  ['ap-cat','ap-badge'].forEach(id=>{const el=document.getElementById(id);if(el)el.selectedIndex=0});
+  document.getElementById('ap-img-preview')?.classList.remove('show');
+  document.getElementById('ap-edit-banner').style.display='none';
+  document.getElementById('ap-page-title').textContent='Add Product';
+  document.getElementById('ap-eyebrow').textContent='Store';
+  document.querySelectorAll('.size-preset').forEach(b=>b.classList.remove('active'));
+  renderApTags('size');renderApTags('color');apCatChanged();
+}
+
+/* ══════════════════
+   CATEGORIES
+   ══════════════════ */
+function renderCategories(){
+  document.getElementById('cats-list').innerHTML=categories.map(c=>{
+    const cfg=getCfg(c);const count=products.filter(p=>p.category===c).length;
+    return '<div class="card" style="padding:1rem 1.2rem;margin-bottom:3px">'
+      +'<div style="display:flex;align-items:center;gap:.8rem">'
+        +'<div style="flex:1"><div style="font-family:var(--fc);font-size:.9rem;font-weight:700;color:var(--white2)">'+c+'</div>'
+          +'<div style="font-family:var(--fc);font-size:.62rem;color:var(--grey3);margin-top:.2rem">'+count+' products · Size label: '+cfg.sizeLabel+' · Option label: '+cfg.colorLabel+'</div></div>'
+        +'<button class="adm-btn b-out" style="font-size:.62rem;padding:.28rem .7rem;color:var(--red);border-color:var(--border-red)" onclick="deleteCategory(\''+c+'\')">Delete</button>'
+      +'</div>'
+    +'</div>';
+  }).join('');
+}
+function saveCategory(){
+  const name=document.getElementById('new-cat')?.value.trim();
+  if(!name||categories.includes(name)){aToast('Invalid or duplicate name','⚠️');return}
+  categories.push(name);saveCats();document.getElementById('new-cat').value='';
+  renderCategories();aToast('"'+name+'" added','✓');
+  logActivity('Category added: '+name,'category');
+}
+function deleteCategory(name){
+  if(products.some(p=>p.category===name)){aToast('Remove products from this category first!','⚠️');return}
+  if(!confirm('Delete category "'+name+'"?'))return;
+  categories=categories.filter(c=>c!==name);saveCats();renderCategories();
+  aToast('Category deleted','🗑️');
+}
+
+/* ══════════════════
+   INVENTORY
+   ══════════════════ */
+function renderInventory(){
+  const q=(document.getElementById('inv-search')?.value||'').toLowerCase();
+  const cat=document.getElementById('inv-cat')?.value||'';
+  let list=products.filter(p=>(!q||p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q))&&(!cat||p.category===cat));
+  list.sort((a,b)=>(a.stock??100)-(b.stock??100));
+  document.getElementById('inv-tbody').innerHTML=list.map(p=>{
+    const s=p.stock??100;
+    const statusText=s<=0?'Out of Stock':s<=5?'Critical':s<=20?'Low Stock':'In Stock';
+    const statusColor=s<=0?'var(--red)':s<=5?'var(--red)':s<=20?'#f59e0b':'#22c55e';
+    return '<tr>'
+      +'<td><img src="'+p.img+'" style="width:36px;height:36px;object-fit:cover;border:1px solid var(--border)"></td>'
+      +'<td class="td-name">'+p.name+'</td>'
+      +'<td>'+p.category+'</td>'
+      +'<td><div class="stock-ctrl"><button class="stock-btn" onclick="adjStock(\''+p.id+'\',-1)">−</button><span class="stock-num" id="sn-'+p.id+'" style="color:'+statusColor+'">'+( s<=0?'OUT':s)+'</span><button class="stock-btn" onclick="adjStock(\''+p.id+'\',1)">+</button></div></td>'
+      +'<td><span style="font-family:var(--fc);font-size:.65rem;font-weight:700;letter-spacing:.1em;color:'+statusColor+'">'+statusText+'</span></td>'
+      +'<td><div style="display:flex;align-items:center;gap:.4rem">'
+        +'<input type="number" class="fi restock-input" value="'+s+'" min="0" id="inv-inp-'+p.id+'" style="width:70px;text-align:center;padding:.3rem .4rem;font-size:.82rem">'
+        +'<button class="adm-btn b-red" style="font-size:.6rem;padding:.3rem .65rem" onclick="setStock(\''+p.id+'\')">Set</button>'
+      +'</div></td>'
+    +'</tr>';
+  }).join('');
+}
+function setStock(id){
+  const val=parseInt(document.getElementById('inv-inp-'+id)?.value)||0;
+  const p=products.find(x=>x.id===id);if(!p)return;
+  const old=p.stock??100;
+  p.stock=Math.max(0,val);
+  saveP();renderInventory();
+  logActivity('Stock set: '+p.name+' → '+p.stock+' (was '+old+')','product');
+  aToast('Stock updated to '+p.stock,'✓');
+  // API_CALL: PUT /api/admin/stock/:id
+}
+
+/* ══════════════════
+   CUSTOMERS
+   ══════════════════ */
+function renderCustomers(){
+  const db=JSON.parse(localStorage.getItem('lxg_udb')||'[]');
+  const q=(document.getElementById('cust-search')?.value||'').toLowerCase();
+  const list=db.filter(u=>!q||u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q)||(u.phone||'').includes(q));
+  document.getElementById('cust-list').innerHTML=list.length?list.map(u=>{
+    const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]').filter(o=>o.customer?.email===u.email);
+    const spent=orders.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+(o.total||0),0);
+    const joined=u.joined?new Date(u.joined).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+    return '<div class="cust-row">'
+      +'<div class="cust-avatar">'+u.name[0].toUpperCase()+'</div>'
+      +'<div style="flex:1;min-width:0">'
+        +'<div style="font-family:var(--fc);font-size:.85rem;font-weight:700;color:var(--white2)">'+u.name+'</div>'
+        +'<div style="font-family:var(--fc);font-size:.62rem;color:var(--grey3)">'+u.email+(u.phone?' · '+u.phone:'')+'</div>'
+      +'</div>'
+      +'<div style="text-align:right;flex-shrink:0">'
+        +'<div style="font-family:var(--fd);font-size:1rem;color:var(--red)">₹'+spent.toLocaleString()+'</div>'
+        +'<div style="font-family:var(--fc);font-size:.6rem;color:var(--grey3)">'+orders.length+' orders</div>'
+      +'</div>'
+      +'<div style="font-family:var(--fc);font-size:.6rem;color:var(--grey3);flex-shrink:0;text-align:right">'+joined+'</div>'
+    +'</div>';
+  }).join(''):'<div style="padding:2rem;text-align:center;font-family:var(--fc);font-size:.85rem;color:var(--grey);letter-spacing:.1em;border:1px dashed var(--border)">No customers yet</div>';
+}
+
+/* ══════════════════
+   REVIEWS
+   ══════════════════ */
+let revFilter_='all';
+function revFilter(f,btn){
+  revFilter_=f;
+  document.querySelectorAll('#page-reviews button[id^="rev-filter"]').forEach(b=>b.classList.remove('b-red'));
+  btn.classList.add('b-red');
+  renderReviews();
+}
+function renderReviews(){
+  let revs=JSON.parse(localStorage.getItem('lxg_user_reviews')||'[]');
+  if(revFilter_==='pending')revs=revs.filter(r=>!r.approved);
+  if(revFilter_==='approved')revs=revs.filter(r=>r.approved);
+  const sb=document.getElementById('sb-reviews-badge');
+  const pending=JSON.parse(localStorage.getItem('lxg_user_reviews')||'[]').filter(r=>!r.approved).length;
+  if(sb){sb.textContent=pending;sb.style.display=pending?'flex':'none';}
+  document.getElementById('reviews-list').innerHTML=revs.length?revs.map((r,i)=>{
+    const p=products.find(x=>x.id===r.productId);
+    return '<div class="rev-card">'
+      +'<div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.5rem">'
+        +'<div style="width:30px;height:30px;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:.9rem;color:var(--white)">'+r.name[0].toUpperCase()+'</div>'
+        +'<div style="flex:1"><div style="font-family:var(--fc);font-size:.82rem;font-weight:700;color:var(--white2)">'+r.name+'</div>'
+          +'<div style="font-family:var(--fc);font-size:.6rem;color:var(--grey3)">on: '+(p?p.name:'Unknown')+'</div></div>'
+        +'<div style="font-family:var(--fc);font-size:.6rem;color:var(--grey3)">'+r.date+'</div>'
+        +'<span style="font-family:var(--fc);font-size:.58rem;font-weight:700;letter-spacing:.1em;padding:.15rem .5rem;border:1px solid;'+(r.approved?'color:#22c55e;border-color:rgba(34,197,94,.3)':'color:var(--red);border-color:var(--border-red)')+'">'+( r.approved?'Published':'Pending')+'</span>'
+      +'</div>'
+      +'<div style="color:var(--red);font-size:.8rem;margin-bottom:.3rem">'+'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)+'</div>'
+      +'<div style="font-size:.8rem;color:var(--grey2);margin-bottom:.5rem">'+r.text+'</div>'
+      +(r.images?.length?'<div style="display:flex;gap:.3rem;margin-bottom:.5rem">'+r.images.map(img=>'<img src="'+img+'" style="width:48px;height:48px;object-fit:cover;border:1px solid var(--border)">').join('')+'</div>':'')
+      +'<div style="display:flex;gap:.4rem">'
+        +'<button class="adm-btn b-red" style="font-size:.62rem;padding:.3rem .75rem" onclick="approveReview('+i+')">'+( r.approved?'Unpublish':'Publish')+'</button>'
+        +'<button class="adm-btn b-out" style="font-size:.62rem;padding:.3rem .75rem" onclick="deleteReview('+i+')">Delete</button>'
+      +'</div>'
+    +'</div>';
+  }).join(''):'<div style="padding:2rem;text-align:center;font-family:var(--fc);font-size:.85rem;color:var(--grey);letter-spacing:.1em;border:1px dashed var(--border)">No reviews yet</div>';
+}
+function approveReview(i){
+  const revs=JSON.parse(localStorage.getItem('lxg_user_reviews')||'[]');
+  revs[i].approved=!revs[i].approved;
+  localStorage.setItem('lxg_user_reviews',JSON.stringify(revs));
+  aToast(revs[i].approved?'Review published!':'Review hidden','✓');renderReviews();
+}
+function deleteReview(i){
+  if(!confirm('Delete this review?'))return;
+  const revs=JSON.parse(localStorage.getItem('lxg_user_reviews')||'[]');
+  revs.splice(i,1);localStorage.setItem('lxg_user_reviews',JSON.stringify(revs));
+  aToast('Review deleted','🗑️');renderReviews();
+}
+
+/* ══════════════════
+   PROMO CODES
+   ══════════════════ */
+let promos=JSON.parse(localStorage.getItem('lxg_promos')||'[{"code":"LEGION20","disc":20,"min":0,"note":"Launch promo"},{"code":"LXG10","disc":10,"min":1000,"note":"Returning customers"},{"code":"BATTLE15","disc":15,"min":0,"note":"Social share"}]');
+function renderPromos(){
+  document.getElementById('promos-list').innerHTML=promos.length?promos.map((p,i)=>'<div class="promo-row">'
+    +'<div class="promo-code">'+p.code+'</div>'
+    +'<div style="flex:1;min-width:0"><div style="font-family:var(--fc);font-size:.78rem;font-weight:700;color:var(--white2)">'+p.disc+'% off'+(p.min?' · Min ₹'+p.min:'')+'</div>'
+      +'<div style="font-family:var(--fc);font-size:.6rem;color:var(--grey3)">'+( p.note||'')+(p.exp?' · Exp: '+p.exp:'')+'</div></div>'
+    +'<div style="font-family:var(--fc);font-size:.65rem;color:var(--grey3)">'+(p.uses||0)+' uses</div>'
+    +'<button class="adm-btn b-out" style="font-size:.6rem;padding:.28rem .65rem;color:var(--red);border-color:var(--border-red)" onclick="deletePromo('+i+')">Delete</button>'
+  +'</div>').join(''):'<div style="padding:2rem;text-align:center;font-family:var(--fc);font-size:.85rem;color:var(--grey);border:1px dashed var(--border)">No promo codes yet</div>';
+}
+function showAddPromo(){document.getElementById('add-promo-form').style.display='block'}
+function savePromo(){
+  const code=document.getElementById('pc-code')?.value.trim().toUpperCase();
+  const disc=parseInt(document.getElementById('pc-disc')?.value);
+  const min=parseInt(document.getElementById('pc-min')?.value)||0;
+  const max=document.getElementById('pc-max')?.value||'';
+  const exp=document.getElementById('pc-exp')?.value||'';
+  const note=document.getElementById('pc-note')?.value||'';
+  if(!code||!disc){aToast('Code and discount are required','⚠️');return}
+  if(promos.find(p=>p.code===code)){aToast('Code already exists','⚠️');return}
+  promos.push({code,disc,min,max,exp,note,uses:0,active:true});
+  localStorage.setItem('lxg_promos',JSON.stringify(promos));
+  // Also update in-store promo system
+  const storePromos=JSON.parse(localStorage.getItem('lxg_store_promos')||'{}');
+  storePromos[code]=disc;localStorage.setItem('lxg_store_promos',JSON.stringify(storePromos));
+  document.getElementById('add-promo-form').style.display='none';
+  renderPromos();aToast('Promo code saved!','🏷️');
+  logActivity('Promo code created: '+code,'promo');
+}
+function deletePromo(i){
+  if(!confirm('Delete promo "'+promos[i].code+'"?'))return;
+  promos.splice(i,1);localStorage.setItem('lxg_promos',JSON.stringify(promos));
+  renderPromos();aToast('Promo deleted','🗑️');
+}
+
+/* ══════════════════
+   GLOBAL SEARCH
+   ══════════════════ */
+let gsIdx=-1,gsItems=[];
+function openGlobalSearch(){
+  document.getElementById('global-search-overlay').classList.add('open');
+  document.body.classList.add('no-scroll');
+  const inp=document.getElementById('gs-input');
+  inp.value='';inp.focus();
+  gsSearch('');
+}
+function closeGlobalSearch(){
+  document.getElementById('global-search-overlay').classList.remove('open');
+  document.body.classList.remove('no-scroll');
+  gsIdx=-1;
+}
+function gsSearch(val){
+  const v=val.trim().toLowerCase();
+  const res=document.getElementById('gs-results');
+  gsItems=[];
+  if(!v){
+    // Show quick links when empty
+    res.innerHTML='<div class="gs-section-head">Quick Links</div>'
+      +['dashboard','orders','products','inventory','customers','analytics'].map(p=>'<div class="gs-result" onclick="nav(\''+p+'\');closeGlobalSearch()"><div><div class="gs-result-label">Page</div><div class="gs-result-name">'+p.charAt(0).toUpperCase()+p.slice(1)+'</div></div></div>').join('');
+    return;
+  }
+  const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  const customers=JSON.parse(localStorage.getItem('lxg_udb')||'[]');
+  const matchOrders=orders.filter(o=>o.id.toLowerCase().includes(v)||(o.customer?.name||'').toLowerCase().includes(v)||(o.customer?.email||'').toLowerCase().includes(v)).slice(0,4);
+  const matchProds=products.filter(p=>p.name.toLowerCase().includes(v)||p.category.toLowerCase().includes(v)).slice(0,4);
+  const matchCusts=customers.filter(u=>u.name.toLowerCase().includes(v)||u.email.toLowerCase().includes(v)).slice(0,3);
+  let html='';
+  if(matchOrders.length){
+    html+='<div class="gs-section-head">Orders</div>';
+    html+=matchOrders.map((o,i)=>{
+      const idx=gsItems.length;
+      gsItems.push(()=>{nav('orders');closeGlobalSearch();setTimeout(()=>{document.getElementById('orders-search').value=o.id;renderOrders()},100)});
+      return '<div class="gs-result" data-idx="'+idx+'" onclick="gsItems['+idx+']()"><div><div class="gs-result-label">Order</div><div class="gs-result-name">#'+o.id+' · '+(o.customer?.name||'Guest')+'</div></div><div class="gs-result-meta">₹'+(o.total||0).toLocaleString()+'</div></div>';
+    }).join('');
+  }
+  if(matchProds.length){
+    html+='<div class="gs-section-head">Products</div>';
+    html+=matchProds.map((p,i)=>{
+      const idx=gsItems.length;
+      gsItems.push(()=>{editProduct(p.id);closeGlobalSearch()});
+      return '<div class="gs-result" data-idx="'+idx+'" onclick="gsItems['+idx+']()"><img class="gs-result-icon" src="'+p.img+'"><div><div class="gs-result-label">Product</div><div class="gs-result-name">'+p.name+'</div></div><div class="gs-result-meta">₹'+p.price.toLocaleString()+'</div></div>';
+    }).join('');
+  }
+  if(matchCusts.length){
+    html+='<div class="gs-section-head">Customers</div>';
+    html+=matchCusts.map((u,i)=>{
+      const idx=gsItems.length;
+      gsItems.push(()=>{nav('customers');closeGlobalSearch();setTimeout(()=>{document.getElementById('cust-search').value=u.name;renderCustomers()},100)});
+      return '<div class="gs-result" data-idx="'+idx+'" onclick="gsItems['+idx+']()"><div><div class="gs-result-label">Customer</div><div class="gs-result-name">'+u.name+'</div></div><div class="gs-result-meta">'+u.email+'</div></div>';
+    }).join('');
+  }
+  res.innerHTML=html||'<div class="gs-empty">No results for "'+val+'"</div>';
+  gsIdx=-1;
+}
+function gsKey(e){
+  const items=document.querySelectorAll('.gs-result');
+  if(e.key==='ArrowDown'){e.preventDefault();gsIdx=Math.min(gsIdx+1,items.length-1);items.forEach((el,i)=>el.classList.toggle('focused',i===gsIdx));if(gsIdx>=0)items[gsIdx]?.scrollIntoView({block:'nearest'})}
+  else if(e.key==='ArrowUp'){e.preventDefault();gsIdx=Math.max(gsIdx-1,0);items.forEach((el,i)=>el.classList.toggle('focused',i===gsIdx))}
+  else if(e.key==='Enter'){if(gsIdx>=0&&items[gsIdx]){items[gsIdx].click()}else{const v=document.getElementById('gs-input').value.trim();if(v){nav('orders');document.getElementById('orders-search').value=v;renderOrders();closeGlobalSearch()}}}
+  else if(e.key==='Escape')closeGlobalSearch();
+}
+
+/* ══════════════════
+   CONFIRM MODAL (replaces browser confirm())
+   ══════════════════ */
+let _confirmCb=null;
+function adminConfirm(msg,cb,title='Are you sure?'){
+  _confirmCb=cb;
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-msg').textContent=msg;
+  document.getElementById('confirm-modal').classList.add('open');
+  document.getElementById('confirm-yes').onclick=()=>{if(_confirmCb)_confirmCb();closeConfirm()};
+}
+function closeConfirm(){document.getElementById('confirm-modal').classList.remove('open');_confirmCb=null}
+
+/* ══════════════════
+   NOTIFICATIONS PANEL
+   ══════════════════ */
+let notifications=[];
+function buildNotifications(orders,pendingRevs,prods){
+  notifications=[];
+  const newOrds=orders.filter(o=>o.status==='placed');
+  newOrds.forEach(o=>notifications.push({type:'order',msg:'<strong>New order #'+o.id+'</strong> from '+(o.customer?.name||'Guest')+' — ₹'+(o.total||0).toLocaleString(),time:o.date||new Date().toLocaleDateString(),unread:true,action:()=>{nav('orders')}}));
+  if(pendingRevs>0)notifications.push({type:'review',msg:'<strong>'+pendingRevs+' review'+(pendingRevs>1?'s':'')+' pending approval</strong>',time:'Now',unread:true,action:()=>{nav('reviews')}});
+  const lowStock=prods.filter(p=>(p.stock??100)<=5&&(p.stock??100)>0);
+  lowStock.forEach(p=>notifications.push({type:'stock',msg:'<strong>'+p.name+'</strong> is low on stock — only '+(p.stock??0)+' left',time:'Now',unread:false,action:()=>{nav('inventory')}}));
+  renderNotifPanel();
+}
+function renderNotifPanel(){
+  const list=document.getElementById('np-list');
+  if(!list)return;
+  if(!notifications.length){list.innerHTML='<div class="np-empty">All caught up ✓</div>';return}
+  list.innerHTML=notifications.map((n,i)=>`
+    <div class="np-item${n.unread?' unread':''}" onclick="notifications[${i}].action&&notifications[${i}].action();closeNotifPanel()">
+      <div class="np-dot ${n.type}"></div>
+      <div style="flex:1"><div class="np-msg">${n.msg}</div><div class="np-time">${n.time}</div></div>
+    </div>`).join('');
+}
+function toggleNotifPanel(){
+  const p=document.getElementById('notif-panel');
+  const ov=document.getElementById('panel-overlay');
+  const isOpen=p.classList.contains('open');
+  p.classList.toggle('open',!isOpen);
+  ov.classList.toggle('show',!isOpen);
+  if(!isOpen)notifications.forEach(n=>n.unread=false);
+}
+function closeNotifPanel(){
+  document.getElementById('notif-panel').classList.remove('open');
+  document.getElementById('panel-overlay').classList.remove('show');
+}
+function clearNotifications(){notifications=[];renderNotifPanel();aToast('Notifications cleared','✓')}
+
+/* ══════════════════
+   REFUND MODAL
+   ══════════════════ */
+let _refundOrderId=null;
+function openRefundModal(orderId,total){
+  _refundOrderId=orderId;
+  document.getElementById('refund-modal-sub').textContent='Order #'+orderId+' · Total: ₹'+total.toLocaleString();
+  document.getElementById('refund-amount').value=total;
+  document.getElementById('refund-modal').classList.add('open');
+}
+function closeRefundModal(){document.getElementById('refund-modal').classList.remove('open');_refundOrderId=null}
+function processRefund(){
+  if(!_refundOrderId)return;
+  const amount=document.getElementById('refund-amount').value;
+  const reason=document.getElementById('refund-reason').value;
+  const note=document.getElementById('refund-note').value;
+  const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  const o=orders.find(x=>x.id===_refundOrderId);
+  if(o){
+    o.status='refund_pending';
+    o.refund={amount:parseFloat(amount),reason,note,date:new Date().toISOString()};
+    if(!o.statusHistory)o.statusHistory=[];
+    o.statusHistory.unshift({status:'refund_pending',time:new Date().toISOString(),note:'Refund: ₹'+amount+' · '+reason});
+    localStorage.setItem('lxg_placed_orders',JSON.stringify(orders));
+  }
+  logActivity('Refund initiated: Order #'+_refundOrderId+' — ₹'+amount,'order');
+  aToast('Refund of ₹'+amount+' initiated','↩️');
+  closeRefundModal();renderOrders();
+  // API_CALL: POST /api/admin/orders/:id/refund
+}
+
+/* ══════════════════
+   ANALYTICS PAGE
+   ══════════════════ */
+function renderAnalytics(){
+  document.getElementById('analytics-date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const days=parseInt(document.getElementById('analytics-range')?.value||'30');
+  const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  const cutoff=new Date(Date.now()-days*86400000);
+  const rangeOrders=orders.filter(o=>{try{return new Date(o.dateTime||o.date)>=cutoff}catch{return true}});
+  const revenue=rangeOrders.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+(o.total||0),0);
+  const prev=orders.filter(o=>{try{const d=new Date(o.dateTime||o.date);return d>=new Date(Date.now()-days*2*86400000)&&d<cutoff}catch{return false}});
+  const prevRev=prev.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+(o.total||0),0);
+  const revChange=prevRev?Math.round((revenue-prevRev)/prevRev*100):0;
+  const avgOrder=rangeOrders.length?Math.round(revenue/rangeOrders.length):0;
+  const customers=JSON.parse(localStorage.getItem('lxg_udb')||'[]');
+  const cancelRate=rangeOrders.length?Math.round(rangeOrders.filter(o=>o.status==='cancelled').length/rangeOrders.length*100):0;
+  // Metrics
+  document.getElementById('analytics-metrics').innerHTML=[
+    {num:'₹'+revenue.toLocaleString(),label:'Revenue',change:(revChange>=0?'+':'')+revChange+'% vs prev period',up:revChange>=0},
+    {num:rangeOrders.length,label:'Orders',change:'In last '+days+' days',up:true},
+    {num:'₹'+avgOrder.toLocaleString(),label:'Avg Order Value',change:'Per completed order',up:true},
+    {num:customers.length,label:'Total Customers',change:'Registered accounts',up:true},
+    {num:cancelRate+'%',label:'Cancellation Rate',change:'Of all orders',up:cancelRate<10},
+    {num:products.filter(p=>(p.stock??100)<=5).length,label:'Low Stock Items',change:'Need restocking',up:false},
+  ].map(m=>`<div class="metric-card"><div class="metric-num">${m.num}</div><div class="metric-label">${m.label}</div><div class="metric-change ${m.up?'up':'down'}">${m.change}</div></div>`).join('');
+  // Top products by revenue
+  const prodRev={};
+  rangeOrders.filter(o=>o.status!=='cancelled').forEach(o=>(o.items||[]).forEach(i=>{prodRev[i.name]=(prodRev[i.name]||0)+(i.lineTotal||i.price*(i.qty||1)||0)}));
+  const topProds=Object.entries(prodRev).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxPR=topProds[0]?.[1]||1;
+  document.getElementById('analytics-top-products').innerHTML=topProds.length?topProds.map(([n,v])=>`<div class="h-bar-row"><div class="h-bar-label">${n}</div><div class="h-bar-track"><div class="h-bar-fill" style="width:${v/maxPR*100}%"></div></div><div class="h-bar-val">₹${v.toLocaleString()}</div></div>`).join(''):'<div style="color:var(--grey);font-family:var(--fc);font-size:.8rem">No data</div>';
+  // Category revenue
+  const catRev={};
+  rangeOrders.filter(o=>o.status!=='cancelled').forEach(o=>(o.items||[]).forEach(i=>{
+    const p=products.find(x=>x.name===i.name);
+    const cat=p?.category||'Unknown';
+    catRev[cat]=(catRev[cat]||0)+(i.lineTotal||i.price*(i.qty||1)||0);
+  }));
+  const topCats=Object.entries(catRev).sort((a,b)=>b[1]-a[1]);
+  const maxCR=topCats[0]?.[1]||1;
+  document.getElementById('analytics-cat-rev').innerHTML=topCats.length?topCats.map(([n,v])=>`<div class="h-bar-row"><div class="h-bar-label">${n}</div><div class="h-bar-track"><div class="h-bar-fill" style="width:${v/maxCR*100}%;background:#3b82f6"></div></div><div class="h-bar-val">₹${v.toLocaleString()}</div></div>`).join(''):'<div style="color:var(--grey);font-family:var(--fc);font-size:.8rem">No data</div>';
+  // Status breakdown
+  const statCounts={};
+  rangeOrders.forEach(o=>statCounts[o.status]=(statCounts[o.status]||0)+1);
+  const maxS=Math.max(...Object.values(statCounts),1);
+  document.getElementById('analytics-status-chart').innerHTML=Object.entries(statCounts).map(([s,n])=>`<div class="h-bar-row"><div class="h-bar-label">${ORDER_STATUS[s]?.label||s}</div><div class="h-bar-track"><div class="h-bar-fill" style="width:${n/maxS*100}%;background:${ORDER_STATUS[s]?.color||'var(--red)'}"></div></div><div class="h-bar-val">${n}</div></div>`).join('');
+  // Geo
+  const geo={};
+  rangeOrders.forEach(o=>{const c=o.address?.city||'Unknown';geo[c]=(geo[c]||0)+1});
+  const topGeo=Object.entries(geo).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxG=topGeo[0]?.[1]||1;
+  document.getElementById('analytics-geo').innerHTML=topGeo.map(([c,n])=>`<div class="h-bar-row"><div class="h-bar-label">${c}</div><div class="h-bar-track"><div class="h-bar-fill" style="width:${n/maxG*100}%;background:#a855f7"></div></div><div class="h-bar-val">${n}</div></div>`).join('');
+  // Funnel (simulated from order data)
+  const funnel=[
+    {label:'Visited Store',n:Math.round(rangeOrders.length*8.5)},
+    {label:'Viewed Product',n:Math.round(rangeOrders.length*5.2)},
+    {label:'Added to Cart',n:Math.round(rangeOrders.length*2.1)},
+    {label:'Started Checkout',n:Math.round(rangeOrders.length*1.4)},
+    {label:'Placed Order',n:rangeOrders.length},
+  ];
+  document.getElementById('analytics-funnel').innerHTML=funnel.map((f,i)=>`<div class="funnel-step" style="border-left-color:${i===funnel.length-1?'var(--red)':'var(--border)'}"><div class="funnel-label">${f.label}</div><div class="funnel-num">${f.n}</div><div class="funnel-pct">${funnel[0].n?Math.round(f.n/funnel[0].n*100)+'%':'-'}</div></div>`).join('');
+  // Payment split
+  const payM={};
+  rangeOrders.forEach(o=>{const m=o.payment?.method||'unknown';payM[m]=(payM[m]||0)+1});
+  const payLabels={upi:'UPI',card:'Card',net:'Net Banking',cod:'Cash on Delivery',unknown:'Unknown'};
+  const maxPM=Math.max(...Object.values(payM),1);
+  document.getElementById('analytics-payment').innerHTML=Object.entries(payM).map(([m,n])=>`<div class="h-bar-row"><div class="h-bar-label">${payLabels[m]||m}</div><div class="h-bar-track"><div class="h-bar-fill" style="width:${n/maxPM*100}%;background:#f59e0b"></div></div><div class="h-bar-val">${n}</div></div>`).join('');
+}
+
+/* ══════════════════
+   BACK IN STOCK
+   ══════════════════ */
+function renderBIS(){
+  const all=JSON.parse(localStorage.getItem('lxg_bis')||'[]');
+  const q=(document.getElementById('bis-search')?.value||'').toLowerCase();
+  const list=all.filter(i=>!q||i.name?.toLowerCase().includes(q)||i.email?.toLowerCase().includes(q));
+  // Group by product
+  const grouped={};
+  list.forEach(i=>{const k=i.id||i.name;if(!grouped[k])grouped[k]={name:i.name||i.id,id:i.id,emails:[]};grouped[k].emails.push({email:i.email,date:i.date})});
+  // Stats
+  const statsEl=document.getElementById('bis-stats');
+  if(statsEl){
+    const prodCount=Object.keys(grouped).length;
+    const totalRequests=list.length;
+    statsEl.innerHTML=[
+      {num:totalRequests,label:'Total Requests',cls:'red'},
+      {num:prodCount,label:'Products Requested',cls:'blue'},
+    ].map(s=>`<div class="stat-card ${s.cls}" style="padding:.8rem 1.2rem"><div class="sc-label">${s.label}</div><div class="sc-num">${s.num}</div></div>`).join('');
+  }
+  const listEl=document.getElementById('bis-list');
+  if(!listEl)return;
+  if(!Object.keys(grouped).length){
+    listEl.innerHTML='<div style="padding:2rem;text-align:center;font-family:var(--fc);font-size:.85rem;color:var(--grey);letter-spacing:.1em;border:1px dashed var(--border)">No back-in-stock requests</div>';
+    return;
+  }
+  listEl.innerHTML=Object.entries(grouped).map(([k,g])=>{
+    const p=products.find(x=>x.id===g.id);
+    const stock=p?.stock??100;
+    return `<div class="card" style="margin-bottom:.4rem;padding:1rem 1.2rem">
+      <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:.6rem">
+        ${p?`<img src="${p.img}" style="width:40px;height:40px;object-fit:cover;border:1px solid var(--border);flex-shrink:0">`:''}
+        <div style="flex:1">
+          <div style="font-family:var(--fc);font-size:.88rem;font-weight:700;color:var(--white2)">${g.name}</div>
+          <div style="font-family:var(--fc);font-size:.62rem;color:var(--grey3)">${g.emails.length} customer${g.emails.length>1?'s':''} waiting · Stock: <span style="color:${stock<=0?'var(--red)':'#22c55e'}">${stock<=0?'Out of Stock':stock+' units'}</span></div>
+        </div>
+        <button class="adm-btn b-red" style="font-size:.62rem;padding:.3rem .8rem" onclick="notifyBISCustomers('${k}','${g.name}')">📧 Notify All</button>
+        ${stock>0?`<button class="adm-btn b-out" style="font-size:.62rem;padding:.3rem .8rem" onclick="aToast('In stock — notify customers now!','✓')">In Stock</button>`:''}
+      </div>
+      <div style="display:flex;gap:.3rem;flex-wrap:wrap">${g.emails.map(e=>`<div class="bis-item" style="padding:.3rem .6rem;margin:0"><div class="bis-email">${e.email}</div></div>`).join('')}</div>
+    </div>`;
+  }).join('');
+}
+function notifyBISCustomers(id,name){
+  aToast('Notification sent to waiting customers for '+name,'📧');
+  logActivity('BIS notification sent: '+name,'product');
+  // API_CALL: POST /api/admin/bis/notify/:productId
+}
+function exportBISCSV(){
+  const all=JSON.parse(localStorage.getItem('lxg_bis')||'[]');
+  if(!all.length){aToast('No BIS requests to export','⚠️');return}
+  const rows=[['Product','Product ID','Email','Date']];
+  all.forEach(i=>rows.push([i.name||'',i.id||'',i.email||'',i.date||'']));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='LXG_BackInStock_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  aToast('BIS list exported','📊');
+}
+
+/* ══════════════════
+   HERO BANNERS
+   ══════════════════ */
+const BANNER_IMAGES=[
+  {id:'b1',url:'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1600&q=80',label:'Gym Training'},
+  {id:'b2',url:'https://images.unsplash.com/photo-1534367610401-9f5ed68180aa?w=1600&q=80',label:'Boxing'},
+  {id:'b3',url:'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=1600&q=80',label:'Running'},
+  {id:'b4',url:'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=1600&q=80',label:'Cycling'},
+  {id:'b5',url:'https://images.unsplash.com/photo-1604480132736-44c188fe4d20?w=1600&q=80',label:'Sports'},
+];
+function renderBanners(){
+  const banners=JSON.parse(localStorage.getItem('lxg_banners')||JSON.stringify(BANNER_IMAGES));
+  document.getElementById('banners-list').innerHTML=banners.map((b,i)=>`
+    <div class="card" style="display:grid;grid-template-columns:160px 1fr;gap:1rem;margin-bottom:.4rem;padding:1rem">
+      <div style="position:relative"><img src="${b.url}" style="width:160px;height:90px;object-fit:cover;border:1px solid var(--border)"><div style="position:absolute;top:4px;left:4px;font-family:var(--fd);font-size:1rem;background:rgba(0,0,0,.7);color:var(--red);padding:.1rem .4rem">Slide ${i+1}</div></div>
+      <div>
+        <div class="ff"><label>Label</label><input class="fi" value="${b.label||''}" onchange="updateBanner(${i},'label',this.value)" style="font-size:.82rem"></div>
+        <div class="ff"><label>Image URL</label><input class="fi" value="${b.url}" onchange="updateBanner(${i},'url',this.value);renderBanners()" style="font-size:.8rem"></div>
+        <div style="display:flex;gap:.4rem;margin-top:.3rem">
+          ${i>0?`<button class="adm-btn b-out" style="font-size:.6rem;padding:.28rem .65rem" onclick="moveBanner(${i},-1)">↑ Up</button>`:''}
+          ${i<banners.length-1?`<button class="adm-btn b-out" style="font-size:.6rem;padding:.28rem .65rem" onclick="moveBanner(${i},1)">↓ Down</button>`:''}
+        </div>
+      </div>
+    </div>`).join('')
+    +'<button class="adm-btn b-red" onclick="saveBanners()" style="margin-top:.5rem">Save Banner Settings</button>';
+}
+function updateBanner(i,key,val){
+  const b=JSON.parse(localStorage.getItem('lxg_banners')||JSON.stringify(BANNER_IMAGES));
+  b[i][key]=val;localStorage.setItem('lxg_banners',JSON.stringify(b));
+}
+function moveBanner(i,dir){
+  const b=JSON.parse(localStorage.getItem('lxg_banners')||JSON.stringify(BANNER_IMAGES));
+  const tmp=b[i];b[i]=b[i+dir];b[i+dir]=tmp;
+  localStorage.setItem('lxg_banners',JSON.stringify(b));renderBanners();
+}
+function saveBanners(){aToast('Banners saved!','✓');logActivity('Hero banners updated','product')}
+
+/* ══════════════════
+   ORDERS — DATE FILTER UPGRADE
+   ══════════════════ */
+const _origRenderOrders=renderOrders;
+function renderOrders(){
+  const all=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  const q=(document.getElementById('orders-search')?.value||'').toLowerCase();
+  const sort=document.getElementById('orders-sort')?.value||'newest';
+  const dateFrom=document.getElementById('orders-date-from')?.value;
+  const dateTo=document.getElementById('orders-date-to')?.value;
+  // Filter chips
+  const filterRow=document.getElementById('orders-filter-row');
+  if(filterRow&&!filterRow.dataset.built){
+    filterRow.dataset.built='1';
+    const statuses=[['all','All'],...Object.entries(ORDER_STATUS).map(([k,v])=>[k,v.label])];
+    filterRow.innerHTML=statuses.map(([k,l])=>'<button class="adm-btn b-out'+(k===ordersStatusFilter?' b-red':'')+'" onclick="ordFilter(\''+k+'\',this)" style="font-size:.63rem;padding:.28rem .75rem">'+l+'</button>').join('');
+  }
+  let list=[...all];
+  if(ordersStatusFilter!=='all')list=list.filter(o=>o.status===ordersStatusFilter);
+  if(q)list=list.filter(o=>
+    o.id.toLowerCase().includes(q)||(o.customer?.name||'').toLowerCase().includes(q)||
+    (o.customer?.phone||'').includes(q)||(o.customer?.email||'').toLowerCase().includes(q)||
+    (o.items||[]).some(i=>i.name.toLowerCase().includes(q))
+  );
+  if(dateFrom){list=list.filter(o=>{try{return new Date(o.dateTime||o.date)>=new Date(dateFrom)}catch{return true}})}
+  if(dateTo){list=list.filter(o=>{try{return new Date(o.dateTime||o.date)<=new Date(dateTo+'T23:59:59')}catch{return true}})}
+  if(sort==='oldest')list=[...list].reverse();
+  else if(sort==='highest')list=[...list].sort((a,b)=>(b.total||0)-(a.total||0));
+  else if(sort==='lowest')list=[...list].sort((a,b)=>(a.total||0)-(b.total||0));
+  const cnt=document.getElementById('orders-count');
+  const sub=document.getElementById('orders-subtitle');
+  if(cnt)cnt.textContent=list.length+' order'+(list.length===1?'':'s');
+  if(sub)sub.textContent='Total '+all.length+' orders · ₹'+all.filter(o=>o.status!=='cancelled').reduce((a,o)=>a+(o.total||0),0).toLocaleString()+' revenue';
+  document.getElementById('orders-list').innerHTML=list.length?list.map(renderOrderCard).join('')
+    :'<div style="padding:3rem;text-align:center;color:var(--grey);font-family:var(--fc);font-size:.9rem;letter-spacing:.1em;border:1px dashed var(--border)">No orders found</div>';
+}
+
+/* ══════════════════
+   EXPORT PDF (print all visible orders)
+   ══════════════════ */
+function exportOrdersPDF(){
+  const orders=JSON.parse(localStorage.getItem('lxg_placed_orders')||'[]');
+  if(!orders.length){aToast('No orders to print','⚠️');return}
+  const w=window.open('','_blank','width=900,height=700');
+  w.document.write(`<html><head><title>LXG Orders Report</title><style>
+    body{font-family:Arial,sans-serif;padding:2rem;color:#111;font-size:12px}
+    h1{color:#E8000D;margin-bottom:.5rem}
+    table{width:100%;border-collapse:collapse;margin-top:1rem}
+    th{background:#f5f5f5;padding:.4rem .6rem;text-align:left;border:1px solid #ddd;font-size:11px}
+    td{padding:.35rem .6rem;border:1px solid #ddd}
+    .cancelled{color:#E8000D}.delivered{color:#16a34a}
+  </style></head><body>`);
+  w.document.write(`<h1>LegionXGear Orders Report</h1><p>Generated: ${new Date().toLocaleString('en-IN')} · Total: ${orders.length} orders</p>`);
+  w.document.write(`<table><tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>City</th></tr>`);
+  orders.forEach(o=>{
+    w.document.write(`<tr>
+      <td><strong>#${o.id}</strong></td>
+      <td>${o.date||''}</td>
+      <td>${o.customer?.name||'Guest'}<br><span style="color:#666;font-size:10px">${o.customer?.phone||''}</span></td>
+      <td>${(o.items||[]).map(i=>i.name+'×'+i.qty).join(', ')}</td>
+      <td><strong>₹${(o.total||0).toLocaleString()}</strong></td>
+      <td class="${o.status}">${ORDER_STATUS[o.status]?.label||o.status}</td>
+      <td>${o.address?.city||'—'}</td>
+    </tr>`);
+  });
+  w.document.write('</table></body></html>');
+  w.document.close();w.print();
+  logActivity('Orders PDF printed','export');
+}
+
+/* ══════════════════
+   KEYBOARD SHORTCUTS
+   ══════════════════ */
+document.addEventListener('keydown',e=>{
+  if(!agPassed)return;
+  // Ctrl+K — global search
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();openGlobalSearch();return}
+  // Escape — close global search or confirm modal
+  if(e.key==='Escape'){
+    if(document.getElementById('global-search-overlay').classList.contains('open')){closeGlobalSearch();return}
+    if(document.getElementById('confirm-modal').classList.contains('open')){closeConfirm();return}
+    if(document.getElementById('refund-modal').classList.contains('open')){closeRefundModal();return}
+    if(document.getElementById('notif-panel').classList.contains('open')){closeNotifPanel();return}
+  }
+  // G+D — go to dashboard
+  if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.target.tagName==='BODY'){
+    if(e.key==='d')nav('dashboard');
+    if(e.key==='o')nav('orders');
+    if(e.key==='p')nav('products');
+    if(e.key==='c')nav('customers');
+    if(e.key==='i')nav('inventory');
+    if(e.key==='a')nav('analytics');
+  }
+});
+
+/* ══════════════════
+   WELCOME TOAST FIX
+   ══════════════════ */
+function agGrant(){
+  document.getElementById('auth-gate').style.display='none';
+  document.getElementById('admin-shell').style.display='block';
+  document.body.classList.remove('no-scroll');
+  agPassed=true;
+  loadAdminData();
+  logActivity('Admin logged in','auth');
+  aToast('Welcome back, Admin!','✓');
+}
+
+
+function initSettings(){
+  const backendOn=localStorage.getItem('lxg_backend_connected')==='true';
+  const el=document.getElementById('backend-mode-status');
+  if(el){el.textContent=backendOn?'Online — 3FA fully active':'Offline — Password only';el.style.color=backendOn?'#22c55e':'var(--red)';}
+}
+function changeAdminPw(){
+  const cur=document.getElementById('pw-cur')?.value;
+  const nw=document.getElementById('pw-new')?.value;
+  const stored=localStorage.getItem('lxg_adm_pw')||'admin123';
+  if(cur!==stored){aToast('Current password incorrect','⚠️');return}
+  if(!nw||nw.length<8){aToast('New password must be 8+ characters','⚠️');return}
+  localStorage.setItem('lxg_adm_pw',nw);
+  document.getElementById('pw-cur').value='';document.getElementById('pw-new').value='';
+  aToast('Password updated!','🔐');logActivity('Admin password changed','auth');
+}
+
+/* ══════════════════
+   ACTIVITY LOG
+   ══════════════════ */
+function renderLog(){
+  const log=JSON.parse(localStorage.getItem('lxg_adm_log')||'[]');
+  const colors={auth:'#3b82f6',order:'#f97316',product:'#a855f7',category:'var(--grey)',promo:'#f59e0b',export:'#22c55e'};
+  document.getElementById('activity-log-list').innerHTML=log.length?'<div style="background:var(--black2);border:1px solid var(--border);padding:.5rem 1rem">'+log.map(l=>'<div class="log-item">'
+    +'<div class="log-time">'+new Date(l.time).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'</div>'
+    +'<div class="log-dot" style="background:'+(colors[l.type]||'var(--grey)')+'"></div>'
+    +'<div>'+l.msg+'</div>'
+  +'</div>').join('')+'</div>'
+  :'<div style="padding:2rem;text-align:center;font-family:var(--fc);font-size:.85rem;color:var(--grey);border:1px dashed var(--border)">No activity logged yet</div>';
+}
+
+/* ══════════════════
+   INIT
+   ══════════════════ */
+document.getElementById('auth-gate').style.display='flex';
+document.getElementById('admin-shell').style.display='none';
+document.body.style.cursor='none';
+document.getElementById('ag-pw').addEventListener('keypress',e=>{if(e.key==='Enter')agStep1()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&agPassed){}});
+</script>
+</body>
+</html>
